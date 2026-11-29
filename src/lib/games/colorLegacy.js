@@ -29,6 +29,7 @@
 import { colorLegacyPreset, switchModules } from "../content.js";
 import { POP_ANIMALS, artSvg } from "../art/hakkiriArt.js";
 import { seaSceneHtml } from "../art/partyArt.js";
+import { withRim } from "../art/artKit.js";
 import { presentation } from "../presentation.js";
 import { createBeginnerFlow, playPrefsFor, progressDotsHtml } from "./beginnerKit.js";
 
@@ -135,7 +136,7 @@ export function createColorLegacyGame(ctx) {
       const wordKey = complete ? "color.pop.4" : `color.pop.${Math.min(shownIndex, 3)}`;
       center = `
         <span class="pop-figure${fading ? " is-gone" : ""}" data-animal="${animal.id}">
-          ${artSvg(animal)}
+          ${withRim(artSvg(animal))}
           <span class="pop-word">${tHtml(wordKey)}</span>
         </span>
       `;

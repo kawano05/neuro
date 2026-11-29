@@ -268,10 +268,15 @@ test("each theme draws its own jar contents, parade, and (for beginner games) cr
   const first = Object.keys(PARTY_THEMES).map((id) => themeItemSvg(id, 0));
   assert.equal(new Set(first).size, first.length);
   // けっかのびんも、その遊びのもので いっぱいになる。
-  const result = renderPartyResult({ level: "normal", theme: "fishing", stars: 15 }, "", { t: (key) => key });
+  // ラッコの絵のグラデーションの id は、組むたびに別の名前になる（art/artKit.js の uniqueIds。隠れた
+  // 画面の同じ id を引いて塗りが透明になる、を防ぐ）。中身を比べるときは、その名前をそろえてから比べる。
+  const render = (theme) =>
+    renderPartyResult({ level: "normal", theme, stars: 15 }, "", { t: (key) => key }).replace(/(id="|url\(#)a[0-9a-z]+-/g, "$1@@-");
+  const result = render("fishing");
   assert.ok(result.includes('data-theme="fishing"'));
-  assert.equal(result, renderPartyResult({ level: "normal", theme: "fishing", stars: 15 }, "", { t: (key) => key }));
-  assert.notEqual(result.replace('data-theme="fishing"', ""), renderPartyResult({ level: "normal", theme: "pop", stars: 15 }, "", { t: (key) => key }).replace('data-theme="pop"', ""));
+  assert.match(result, /id="@@-o-head"/, "ラッコの id をそろえて比べている");
+  assert.equal(result, render("fishing"));
+  assert.notEqual(result.replace('data-theme="fishing"', ""), render("pop").replace('data-theme="pop"', ""));
 });
 
 console.log(`\n${passed + failed} tests run, ${passed} passed, ${failed} failed.`);
