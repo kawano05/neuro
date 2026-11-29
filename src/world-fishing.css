@@ -317,7 +317,8 @@
   margin-left: -6px;
   border-radius: 50%;
   background: linear-gradient(#ff4b00 50%, #ffffff 50%);
-  box-shadow: 0 0 0 1.5px #1a1a1a;
+  /* うきのふち。真っ黒ではなく、うきの朱と同じ色相の濃い色（絵の描き方の決まり。art/palette.js の red.deep）。 */
+  box-shadow: 0 0 0 1.5px #9e2b00;
 }
 
 .module-fishing.has-world-art .fishing-line::after {

@@ -9,6 +9,7 @@
 import { matchingTasks } from "../content.js";
 import { learnLabel, learnLang, matchingPrompt } from "../learnText.js";
 import { LEARN_PICTURES } from "../art/hakkiriArt.js";
+import { uniqueIds } from "../art/artKit.js";
 import { rubyToHtml } from "../i18n.js";
 import { escapeHtml } from "../utils.js";
 
@@ -32,7 +33,7 @@ export function initMatching(ctx) {
       button.dataset.scan = "";
       const picture = LEARN_PICTURES[option.label];
       const art = picture
-        ? `<svg class="match-picture" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${picture}</svg>`
+        ? `<svg class="match-picture" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${uniqueIds(picture)}</svg>`
         : `<span class="shape ${option.visual}"></span>`;
       button.innerHTML = `${art}<strong>${escapeHtml(shown(option.label))}</strong>`;
       button.addEventListener("click", () => choose(option.label));

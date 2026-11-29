@@ -12,6 +12,8 @@ import { displayOffsetMs } from "./rhythm.js";
 import { PRIZE_ART } from "./craneArt.js";
 import { slotSymbolHtml } from "./slotArt.js";
 import { POP_ANIMALS, artSvg, burstSvg } from "../art/hakkiriArt.js";
+import { ballIconSvg } from "../art/beginnerArt.js";
+import { TONE } from "../art/palette.js";
 import { MUSIC_INSTRUMENTS, musicInstrumentSvg } from "../art/musicRoomArt.js";
 import { otterSvg, outfitClasses } from "../art/partyArt.js";
 import { fullJarHtml, todayJarsHtml } from "./partyStage.js";
@@ -328,10 +330,6 @@ function renderReactionResult(summary, context = {}) {
  * もう一度やる理由になる（docs/design-renewal-2026-09-25.md §1.6）。
  * デザイン案ではメダルを置いていたが、星にした（同 §3.4）。
  */
-/** けっかに並べる野球のボール（ボールを打つ遊び）。 */
-const BALL_ICON_SVG =
-  '<svg class="hk-ball" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="17" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3"></circle><path d="M12 7 Q 21 20 12 33 M28 7 Q 19 20 28 33" fill="none" stroke="#E0302D" stroke-width="2.6"></path></svg>';
-
 function renderCompletionResult(summary, context = {}) {
   const t = context.t;
   const presses = Number.isFinite(summary?.presses) ? Math.max(0, Math.round(summary.presses)) : 0;
@@ -344,7 +342,7 @@ function renderCompletionResult(summary, context = {}) {
     // ボールを打つ遊び: 打った5本を並べる。ホームランは星、ヒットは白い球、
     // ころころは小さい球。
     items = summary.baseball.results
-      .map((result) => `<span class="hk-result-item is-ball is-${result}">${result === "homerun" ? burstSvg("#FFC83D") : BALL_ICON_SVG}</span>`)
+      .map((result) => `<span class="hk-result-item is-ball is-${result}">${result === "homerun" ? burstSvg(TONE.gold.base) : ballIconSvg()}</span>`)
       .join("");
     summaryText = t("result.baseball.summary", {
       h: summary.baseball.homeruns ?? 0,

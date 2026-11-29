@@ -26,7 +26,9 @@ import {
   crowdSvg,
   jarItemHtml,
   jarItemsHtml,
+  kusudamaCordSvg,
   kusudamaHalfSvg,
+  kusudamaTapesSvg,
   miniJarHtml,
   paradeItems,
   rosetteSvg,
@@ -68,6 +70,28 @@ export const PARTY_COLORS = Object.freeze(["#FF8082", "#03AF7A", "#F6AA00", "#4D
 
 // ---------------------------------------------------------------- ラッコの動き
 // 個別の変形（translate / rotate / scale）で動かすので、CSS の息づかいと重なっても消し合わない。
+//
+// 腕の休みは、胸の前で手をそろえた形（art/partyArt.js の otterSvg。2026-11-28 に描き直した）。
+// 手をたたくときは、そこから外へ開いて、また閉じる。上げるときは、頭の後ろを通って上へ回す。
+// 角度は左の腕のもの（時計回りが正）で、右の腕は逆向きに回す。前の絵は腕を体の横に下げていたので、
+// 回す向きが逆だった（たたく -58°・上げる 145°）。
+//
+// 腕は、絵の中に2つずつある: 腕そのものと、体の後ろに敷いた白いふち（同じ class o-arm-l・o-arm-r）。
+// 両方を同じに回す（片方だけ回すと、ふちが体の後ろに置き去りになる）。
+
+/** 手をたたくときに、腕を外へ開く角度。 */
+export const OTTER_CLAP_DEG = 34;
+/** 腕を上げきった角度（頭の後ろを通る向きに回す）。 */
+export const OTTER_ARMS_UP_DEG = -176;
+
+/**
+ * ラッコの腕を回す（左は deg、右は逆向き）。frames は、角度から keyframes を作る関数。
+ * @param {Element|null} root ラッコの入っている要素
+ */
+export function turnOtterArms(root, frames, options) {
+  root?.querySelectorAll(".o-arm-l").forEach((el) => animate(el, frames(1), options));
+  root?.querySelectorAll(".o-arm-r").forEach((el) => animate(el, frames(-1), options));
+}
 
 function animate(el, frames, options) {
   if (!el || typeof el.animate !== "function") return null;
@@ -98,19 +122,31 @@ export function otterMotion(root) {
     },
     clap(times = 2) {
       const options = { duration: 140, iterations: times * 2, direction: "alternate", easing: "ease-in-out" };
-      animate(q(".o-arm-l"), [{ rotate: "0deg" }, { rotate: "-58deg" }], options);
-      animate(q(".o-arm-r"), [{ rotate: "0deg" }, { rotate: "58deg" }], options);
+      turnOtterArms(root, (side) => [{ rotate: "0deg" }, { rotate: `${side * OTTER_CLAP_DEG}deg` }], options);
     },
     armsUp(ms = 900) {
-      const up = (deg) => [
-        { rotate: "0deg" },
-        { rotate: `${deg}deg`, offset: 0.2 },
-        { rotate: `${deg * 0.88}deg`, offset: 0.5 },
-        { rotate: `${deg}deg`, offset: 0.8 },
-        { rotate: "0deg" },
+      const up = (side) => {
+        const deg = side * OTTER_ARMS_UP_DEG;
+        return [
+          { rotate: "0deg" },
+          { rotate: `${deg}deg`, offset: 0.2 },
+          { rotate: `${deg * 0.88}deg`, offset: 0.5 },
+          { rotate: `${deg}deg`, offset: 0.8 },
+          { rotate: "0deg" },
+        ];
+      };
+      turnOtterArms(root, up, { duration: ms });
+      // 肉球（o-up）は、腕が頭の横へ出ているあいだだけ見せる。回っている途中（体の前と、頭の後ろ）
+      // では出さない。
+      const show = [
+        { opacity: 0 },
+        { opacity: 0, offset: 0.13 },
+        { opacity: 1, offset: 0.2 },
+        { opacity: 1, offset: 0.8 },
+        { opacity: 0, offset: 0.87 },
+        { opacity: 0 },
       ];
-      animate(q(".o-arm-l"), up(145), { duration: ms });
-      animate(q(".o-arm-r"), up(-145), { duration: ms });
+      root?.querySelectorAll(".o-up").forEach((el) => animate(el, show, { duration: ms }));
     },
     blink() {
       animate(q(".o-eyes"), [{ scale: "1 1" }, { scale: "1 0.12" }, { scale: "1 1" }], { duration: 140 });
@@ -563,7 +599,7 @@ export function createPartyStage({
     const ball = doc.createElement("span");
     ball.className = "party-kusudama";
     const band = freeBand(box);
-    ball.innerHTML = `<span class="kusu-cord"></span><span class="kusu-banner">${tHtml(look.stamp)}</span><span class="kusu-half is-left">${kusudamaHalfSvg()}</span><span class="kusu-half is-right">${kusudamaHalfSvg()}</span>`;
+    ball.innerHTML = `<span class="kusu-cord">${kusudamaCordSvg()}</span><span class="kusu-tapes">${kusudamaTapesSvg()}</span><span class="kusu-banner">${tHtml(look.stamp)}</span><span class="kusu-half is-left">${kusudamaHalfSvg("left")}</span><span class="kusu-half is-right">${kusudamaHalfSvg("right")}</span>`;
     callouts.append(ball);
     if (band) {
       // ひも（玉の 0.26）・玉の上半分（幕は玉の 0.46 から下がる）・幕の高さが、帯に収まる大きさ。
@@ -578,6 +614,8 @@ export function createPartyStage({
       const open = { duration: 460, easing: "cubic-bezier(.34,1.5,.64,1)", fill: "forwards" };
       animate(ball.querySelector(".is-left"), [{ rotate: "0deg" }, { rotate: "64deg" }], open);
       animate(ball.querySelector(".is-right"), [{ rotate: "0deg" }, { rotate: "-64deg" }], open);
+      // 玉の内側（切り口の厚みと朱の中）は、継ぎ目の上でつぶしてある。開く動きと一緒に広げる。
+      ball.querySelectorAll(".kusu-inside").forEach((el) => animate(el, [{ scale: "0 1" }, { scale: "1 1" }], open));
       animate(ball.querySelector(".kusu-banner"), [{ scale: "1 0" }, { scale: "1 1" }], { duration: 420, delay: 80, easing: "ease-out", fill: "both" });
       const r = ball.getBoundingClientRect();
       fx?.partyFinale?.({ theme: look.id, point: { x: r.left + r.width / 2, y: r.top + r.height * 0.5 } });
@@ -688,8 +726,7 @@ export function createPartyStage({
           return;
         }
         animate(otter.querySelector(".o-jump"), [{translate:"0 0"},{translate:"0 -8px"},{translate:"0 0"}], {duration:220});
-        animate(otter.querySelector(".o-arm-l"), [{rotate:"0deg"},{rotate:"-58deg"},{rotate:"0deg"}], {duration:220});
-        animate(otter.querySelector(".o-arm-r"), [{rotate:"0deg"},{rotate:"58deg"},{rotate:"0deg"}], {duration:220});
+        turnOtterArms(otter, (side) => [{rotate:"0deg"},{rotate:`${side * OTTER_CLAP_DEG}deg`},{rotate:"0deg"}], {duration:220});
         if (stars < previous) jarItems.innerHTML = "";
         fillJar(stars < previous ? 0 : previous, stars, source, true);
         if ((previous < 7 && stars >= 7) || (previous < 15 && stars === 15)) {

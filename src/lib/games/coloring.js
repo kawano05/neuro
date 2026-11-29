@@ -9,11 +9,14 @@
 // 最後のひと押しで背景の丸に色がつき、絵がいちばん大きく変わるようにしてある
 // （できあがった、が分かる瞬間を最後に置く）。
 //
-// 絵は「おすと でてくる」の動物を使い回す（art/hakkiriArt.js）。回ごとに
-// 次の動物へ替わる。共通の約束は beginnerKit.js。測定の課題ではない。
+// 絵は「おすと でてくる」の動物を使い回す（art/popAnimalsArt.js）。回ごとに
+// 次の動物へ替わる。動物は、背景の丸い枠の中に収まるように置く（COLORING_FIT）。
+// 共通の約束は beginnerKit.js。測定の課題ではない。
 // =====================================================================
 
 import { POP_ANIMALS } from "../art/hakkiriArt.js";
+import { sparklePath, uniqueIds } from "../art/artKit.js";
+import { TONE } from "../art/palette.js";
 import { BEGINNER_TARGET_PRESSES, createBeginnerFlow, playPrefsFor } from "./beginnerKit.js";
 
 const GAME_ID = "coloring";
@@ -27,20 +30,55 @@ export const COLORING_FINISH_DELAY_MS = 1700;
 let nextPicture = 0;
 
 /**
- * 動物ごとの「ぬる場所」（絵の部品の番号。art/hakkiriArt.js の body の並び順）。
+ * 動物ごとの「ぬる場所」（絵の部品の番号。art/popAnimalsArt.js の body の並び順）。
  *
  * 部品の並び順で機械的に分けると、イルカの4回目が「口の線」だけになり、黒い線が
  * 紺の線に変わるだけで押しても何も起きないように見えた（2026-09-27）。どの回も
  * はっきり色が変わるよう、手で組んである: 大きい体 → ひれ・足 → おなか・模様 →
  * 顔（目が入って「生きる」のを最後に）。最後の5回目は背景（coloringMarkup）。
+ *
+ * どの絵も、ベースの面（単色）の上に、光と影の面（data-soft。グラデーション）を
+ * 重ねてある。光と影の面は、そのベースの面と同じ回に入れる。どの回も、最初の部品をベースの面に
+ * する（色のしぶきが、その fill を色として読む）。
+ * カメ: こうら → ひれ・しっぽ・頭 → こうらの板（模様）とほっぺ → 顔。
+ * タコ: 頭 → 腕 → 頭のもよう・吸盤・ほっぺ → 顔。
+ * カニ: こうら → 脚・はさみ・目の柄 → こうらのもよう・おなか側・ほっぺ → 顔。
+ * クジラ: 体 → 尾びれ・胸びれ → 潮ふき・おなか・うね・ほっぺ → 顔。
  */
 export const COLORING_GROUPS = {
-  dolphin: [[0], [1, 3], [2], [4, 5, 6]],
-  turtle: [[6, 7, 8], [0, 1, 2, 3, 4], [5], [9, 10, 11]],
-  octopus: [[5], [0, 1, 2, 3, 4], [10, 11, 12], [6, 7, 8, 9]],
-  crab: [[7], [2, 3, 4, 5], [0, 1, 6], [8, 9, 10, 11, 12]],
-  whale: [[2], [0, 1], [3, 4], [5, 6, 7]],
+  dolphin: [[5, 6, 9, 10], [0, 1, 2, 3, 4, 11, 12, 13], [7, 8, 14], [15, 16, 17, 18]],
+  turtle: [[14, 15, 16, 17, 18], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31], [32, 33, 34, 35]],
+  octopus: [[12, 13, 14], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [15, 16, 17, 18], [19, 20, 21, 22, 23, 24, 25]],
+  crab: [[23, 24, 25], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], [26, 27, 28, 29, 30], [31, 32, 33, 34, 35, 36, 37]],
+  whale: [[4, 5, 6], [2, 3, 11, 12], [0, 1, 7, 8, 9, 10, 13], [14, 15, 16, 17]],
 };
+
+/** 背景の丸い枠（絵の座標。viewBox 300x240 の中）。最後の1回で色がつく。 */
+export const COLORING_FRAME = Object.freeze({ cx: 150, cy: 122, r: 112 });
+
+/**
+ * 動物を、丸い枠の中に収める置き方（ぬりえだけ。絵そのものは変えない）。
+ *
+ * 絵の (x, y) を枠の中心へ運び、scale 倍にする。動物の絵は 300x240 いっぱいに描いてあり
+ * （「おすと でてくる」で大きく見せるため）、そのまま置くと、鼻先や尾が丸い枠から出る。
+ * 決め方: いちばん遠い所（線画の線の外の縁まで）が、枠の線から 8 ほど内側に来る大きさにする。
+ * その動物をちょうど囲む、いちばん小さい丸を、枠の中心に合わせると、いちばん大きく置ける。
+ * イルカのように細長くて反った形は、そう置くと体が片側へ寄る（尾の先と鼻先が枠の両端に届き、
+ * 体はその上に弓なりに乗る）。そういう絵は、少しだけ小さくして（0.96 倍）、体の重心を枠の中心へ
+ * 寄せてある（イルカ・カニ・クジラ）。
+ * 丸くまとまった形（タコ）は、枠いっぱいまで大きくできるが、そうすると細長い動物より ずっと大きく
+ * 見える。塗ってある面の広さがカメを超えない大きさにして、重心を枠の中心に置いてある。
+ * 絵を描き直したら、測り直す。
+ */
+export const COLORING_FIT = Object.freeze({
+  dolphin: Object.freeze({ x: 130.4, y: 125.6, scale: 0.67 }),
+  turtle: Object.freeze({ x: 156.6, y: 120.7, scale: 0.735 }),
+  octopus: Object.freeze({ x: 147.8, y: 122, scale: 0.655 }),
+  crab: Object.freeze({ x: 154.5, y: 125.7, scale: 0.635 }),
+  whale: Object.freeze({ x: 149.7, y: 129.6, scale: 0.675 }),
+});
+
+const round2 = (value) => Number(value.toFixed(2));
 
 /**
  * 絵を、押す回数ぶんの「ぬる場所」に分ける。
@@ -51,10 +89,20 @@ export const COLORING_GROUPS = {
  *
  * @param {{viewBox: string, body: string}} art 動物の絵（viewBox 300x240）
  * @param {number} [parts] 押す回数
- * @returns {string} SVG の中身（class="cl-part" と data-part を付けたもの）
+ * @returns {string} SVG の中身（class="cl-part" と data-part を付けたもの）。絵がグラデーションの
+ *   <defs> を持つときは、先頭にそのまま付く（id は「@@」のまま。画面へ出すときに uniqueIds を通す）。
+ *   動物の部品は、丸い枠に収める入れ物（<g class="cl-fit">）に入る。背景の丸ときらきらは、その外
  */
+// 背景の丸は、淡い空色をさらに薄く置く。イルカのおなかが同じ淡い空色なので、同じ濃さにすると、
+// おなかが背景に溶けて見える。
+const BACKDROP_COLOR = TONE.sky.tint;
+const BACKDROP_OPACITY = 0.66;
+const SPARKLE_COLOR = TONE.gold.base;
+
 export function coloringMarkup(art, parts = BEGINNER_TARGET_PRESSES) {
-  const tags = art.body.match(/<(path|circle|ellipse|rect)\b[^>]*>(?:<\/\1>)?/g) || [];
+  // 光と影の面が使うグラデーション。ぬる部品ではないので、数えずにそのまま持ち込む。
+  const defs = (art.body.match(/<defs>[\s\S]*?<\/defs>/) || [""])[0];
+  const tags = art.body.replace(defs, "").match(/<(path|circle|ellipse|rect)\b[^>]*>(?:<\/\1>)?/g) || [];
   const lastPart = parts - 1;
   // 手で組んだ場所があればそれを使う。無い絵（あとから足した絵）は並び順で分ける。
   const groups = art.id && parts === BEGINNER_TARGET_PRESSES ? COLORING_GROUPS[art.id] : null;
@@ -67,15 +115,25 @@ export function coloringMarkup(art, parts = BEGINNER_TARGET_PRESSES) {
   };
   const tag = (markup, part) => {
     const line = /fill="none"/.test(markup);
-    return markup.replace(/^<(\w+)/, `<$1 class="cl-part${line ? " cl-line" : ""}" data-part="${part}"`);
+    // 光・影・ほっぺの面（絵の中で data-soft を付けた部品）は、線画のあいだは出さない。
+    // 白地に線で描くと、形の中に余計な線が増える。色がつく回に、ふわっと出る（CSS の .cl-soft）。
+    const soft = /data-soft/.test(markup);
+    return markup.replace(/^<(\w+)/, `<$1 class="cl-part${line ? " cl-line" : ""}${soft ? " cl-soft" : ""}" data-part="${part}"`);
   };
+  // 背景: 丸い枠と、きらきら2つ（枠の線に触れない所に置く）。きらきらは金色（橙に寄せた金。
+  // 走査の枠の黄色は使わない）。
+  const { cx, cy, r } = COLORING_FRAME;
   const backdrop = [
-    '<circle cx="150" cy="122" r="112" fill="#D9F3FF"></circle>',
-    '<path d="M38 40 L 43 54 L 57 58 L 43 62 L 38 76 L 33 62 L 19 58 L 33 54 Z" fill="#FFC83D"></path>',
-    '<path d="M262 26 L 266 37 L 277 40 L 266 43 L 262 54 L 258 43 L 247 40 L 258 37 Z" fill="#FFC83D"></path>',
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${BACKDROP_COLOR}" fill-opacity="${BACKDROP_OPACITY}"></circle>`,
+    `<path d="${sparklePath(33, 52, 19, 0.2)}" fill="${SPARKLE_COLOR}"></path>`,
+    `<path d="${sparklePath(264, 38, 14, 0.2)}" fill="${SPARKLE_COLOR}"></path>`,
   ].map((markup) => tag(markup, lastPart));
   const body = tags.map((markup, index) => tag(markup, groupOf(index)));
-  return [...backdrop.slice(0, 1), ...body, ...backdrop.slice(1)].join("");
+  const fit = art.id ? COLORING_FIT[art.id] : null;
+  const placed = fit
+    ? [`<g class="cl-fit" transform="translate(${round2(cx - fit.x * fit.scale)} ${round2(cy - fit.y * fit.scale)}) scale(${fit.scale})">`, ...body, "</g>"]
+    : body;
+  return [defs, ...backdrop.slice(0, 1), ...placed, ...backdrop.slice(1)].join("");
 }
 
 /**
@@ -89,7 +147,8 @@ const SKY_STARS = [
   [5, 20], [13, 42], [4, 64], [12, 84], [95, 22], [87, 40],
   [96, 62], [88, 84], [30, 93], [70, 93],
 ];
-const SKY_COLORS = ["#FFC83D", "#FF8082", "#4DC4FF", "#03AF7A", "#F6AA00", "#D65DB1"];
+// 星の色（絵と同じパレット。走査の枠の黄色は使わない）。
+const SKY_COLORS = [TONE.gold.base, TONE.pink.base, TONE.sky.base, TONE.green.base, TONE.red.base, TONE.magenta.base];
 const STAR_PATH = "M50 6 L62 37 L95 38 L69 59 L78 92 L50 73 L22 92 L31 59 L5 38 L38 37 Z";
 
 function skyMarkup() {
@@ -123,7 +182,7 @@ export function createColoringGame(ctx) {
       const painted = parts.find((part) => !part.classList.contains("cl-line"));
       fx?.paintSplash(stageEl?.querySelector(".coloring-card"), {
         k: pressIndex,
-        color: painted?.getAttribute("fill") || "#FFC83D",
+        color: painted?.getAttribute("fill") || TONE.gold.base,
         parts,
       });
       fx?.motion.stamp(stageEl?.querySelector(".coloring-word"), { delayMs: 90 });
@@ -149,7 +208,7 @@ export function createColoringGame(ctx) {
       <span class="coloring-sky" aria-hidden="true">${skyMarkup()}</span>
       <span class="coloring-stage" aria-hidden="true">
         <span class="coloring-card">
-          <svg class="coloring-art" viewBox="${picture.viewBox}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${coloringMarkup(picture)}</svg>
+          <svg class="coloring-art" viewBox="${picture.viewBox}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${uniqueIds(coloringMarkup(picture))}</svg>
         </span>
         <span class="coloring-word"></span>
       </span>

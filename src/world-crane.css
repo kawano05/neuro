@@ -283,8 +283,30 @@
   height: auto;
 }
 
+/* 景品の足もとの影は、景品の下に敷いた楕円（::before）で描く。つかまれた景品は揺れ続けるので、
+   動く物に filter を掛けない（古い iPad で重い。前は filter: drop-shadow だった）。
+   影は床に落ちる物なので、吊られているあいだと、出口へ落ちるあいだは消す。
+   景品の絵そのものには影を入れない（受け皿・おおさわぎのびんにも同じ絵を使うため）。 */
 .module-crane.has-world-art .crane-prize {
-  filter: drop-shadow(0 5px 0 rgba(26, 26, 26, 0.16));
+  filter: none;
+}
+
+.module-crane.has-world-art .crane-prize::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 8%;
+  bottom: 1.5%;
+  left: 8%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 51, 65, 0.34), rgba(40, 51, 65, 0.2) 55%, rgba(40, 51, 65, 0));
+  pointer-events: none;
+}
+
+.module-crane.has-world-art .crane-prize.is-lifted::before,
+.module-crane.has-world-art .crane-prize.is-dropped::before {
+  opacity: 0;
 }
 
 /* 掴める範囲の輪: 色は今までの淡い黄のまま、黒いふちを付けて、どの床の上でも読めるようにする。 */
@@ -317,25 +339,26 @@
   filter: none;
 }
 
-/* レール・台車・索・アーム: 太い色つきの部品に黒の輪郭。大きさと位置は今までと同じ
-   （輪郭は box-shadow で外側に描くので、寸法を動かさない）。 */
+/* レール・台車・索・アーム: 太い色つきの部品に、同じ色相の濃いふち（アームの絵と同じ描き方。
+   金属は青みの濃い灰色、青い台車は紺）。大きさと位置は今までと同じ（ふちは box-shadow で外側に
+   描くので、寸法を動かさない。ぼかしの無い影なので、動いていても重くならない）。 */
 .module-crane.has-world-art .crane-rail {
-  background: #e3ebf3;
-  box-shadow: 0 0 0 3px #1a1a1a;
+  background: linear-gradient(180deg, #f4f7fb 0 45%, #d5dee8 45%);
+  box-shadow: 0 0 0 3px #3e4c5c;
 }
 
 .module-crane.has-world-art .crane-trolley {
   background:
-    radial-gradient(circle at 24% 50%, #ffffff 0 2.5px, #1a1a1a 2.7px 4px, transparent 4.3px),
-    radial-gradient(circle at 76% 50%, #ffffff 0 2.5px, #1a1a1a 2.7px 4px, transparent 4.3px),
-    linear-gradient(180deg, #4dc4ff 0 45%, #005aff 45%);
-  box-shadow: 0 0 0 3px #1a1a1a;
+    radial-gradient(circle at 24% 50%, #ffffff 0 2.5px, #1a3f7a 2.7px 4px, transparent 4.3px),
+    radial-gradient(circle at 76% 50%, #ffffff 0 2.5px, #1a3f7a 2.7px 4px, transparent 4.3px),
+    linear-gradient(180deg, #9be0ff 0 14%, #4dc4ff 14% 45%, #005aff 45% 86%, #0046c7 86%);
+  box-shadow: 0 0 0 3px #1a3f7a;
 }
 
 .module-crane.has-world-art .crane-cable {
   width: 6px;
-  background: #5a6b7b;
-  box-shadow: 0 0 0 2.5px #1a1a1a;
+  background: linear-gradient(90deg, #8696a8 0 34%, #5a6b7b 34%);
+  box-shadow: 0 0 0 2.5px #3e4c5c;
   /* 下端はアームの余白の分だけ切る（中央の指の先から索がのぞかないように）。 */
   clip-path: inset(0 -4px 7px -4px);
 }
@@ -356,20 +379,21 @@
   display: block;
 }
 
-/* 景品の出口: 無地のふちと、奥へ落ちる暗い口。 */
+/* 景品の出口: 無地のふちと、奥へ落ちる暗い口。ふちは、床のマットの外周やアームと同じ
+   青みの濃い灰色（黒い線にしない）。 */
 .module-crane.has-world-art .crane-chute {
-  border: 3px solid #1a1a1a;
+  border: 3px solid #3e4c5c;
   background: #d5e2e9;
   box-shadow: none;
 }
 
 .module-crane.has-world-art .crane-chute-mouth {
-  border: 3px solid #1a1a1a;
+  border: 3px solid #3e4c5c;
   background: radial-gradient(circle at 50% 30%, #4b3a8f, #21174d 80%);
 }
 
 .module-crane.has-world-art .crane-chute.is-filled {
-  border-color: #1a1a1a;
+  border-color: #3e4c5c;
   box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95);
 }
 

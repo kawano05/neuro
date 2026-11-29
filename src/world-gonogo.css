@@ -16,8 +16,9 @@
        大きさの決まっている箱（玉・盾・印）の中の枠だけは、外の大きさが変わらないので描いてよい。
      - 合図は音。玉の絵は、今までの手がかりと同じ違い（丸い寒色＋星 / 四角い暖色＋立方体）
        だけにする。背景は動かさない（拍と関係ない動きを、見る先に増やさない）。
-     - 飾り（空・丘・木・雲・幕）は主役より控えめな淡い色。輪郭の黒と濃い色は、
-       玉・太鼓・文字だけに使う。黄色 #FFC83D（走査の枠）は使わない。
+     - 飾り（空・丘・木・雲・幕）は主役より控えめな淡い色。濃い色は、玉・太鼓・文字だけに使う。
+       絵に真っ黒の輪郭は使わない（玉のふちは、地と同じ側の色相の濃い色）。黒い線が残るのは、
+       台・舞台・点の台の枠と文字（絵ではなく、画面の部品）。黄色 #FFC83D（走査の枠）は使わない。
      - くっきり表示では世界を隠し、白黒の面にする（styles.css の決まりをそのまま効かせる
        ため、色の規則は body:not(.high-contrast) の下に書く）。
    ===================================================================== */
@@ -86,9 +87,9 @@ body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"
   left: 0;
 }
 
+/* 右の木は、絵が右向けの並びを持っている（CSS で裏返すと、右だけ光が逆から当たって見える）。 */
 .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .gonogo-trees.is-right {
   right: 0;
-  transform: scaleX(-1);
 }
 
 /* 背の低い画面では台が縦をほとんど使うので、雲は台の裏にしか入らない。出さない。 */
@@ -173,9 +174,9 @@ body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"
   left: 0;
 }
 
+/* 右の幕も、絵が右の形を持っている（裏返さない。光はどちらの幕も左上から）。 */
 .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .gonogo-curtain.is-right {
   right: 0;
-  transform: scaleX(-1);
 }
 
 /* 玉の通り道。玉がいつも通る真ん中の列を、淡い帯で示すだけ（横の線は引かない。
@@ -274,13 +275,22 @@ body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"
 
 .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note .rn-edge {
   fill: none;
-  stroke: #1a1a1a;
   stroke-width: 7;
 }
 
 .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note .rn-mark {
-  stroke: #1a1a1a;
   stroke-width: 4;
+}
+
+/* 玉の立体（光は左上から）は、2つの玉で同じ決まりにする。影の形・光の位置と長さ・印の下の落ち影は
+   絵（gonogoWorldArt.js の NOTE_DEPTH）が同じ数字から作り、ここでは同じ太さ・同じ濃さで塗る。
+   どちらかの玉だけが立体的に・目立って見えると、見分ける手がかりが増える。
+   ふちと印の線は、真っ黒ではなく、地と同じ側の色相の濃い色（空色には紺、橙には茶）。2色の明るさは
+   そろえてある（相対輝度 0.11 と 0.12。地の空色と橙も 0.48 で同じ、影の色も 0.32 で同じ）。 */
+body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note .rn-shine {
+  stroke: #ffffff;
+  stroke-width: 6;
+  opacity: 0.85;
 }
 
 /* 高い音の玉: 空色の丸と白い星（今までの白い丸＋星と同じ手がかり）。 */
@@ -292,13 +302,12 @@ body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"
   fill: #1fa2e0;
 }
 
-body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-go .rn-shine {
-  fill: #ffffff;
-  opacity: 0.85;
-}
-
 body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-go .rn-mark {
   fill: #ffffff;
+}
+
+body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-go :is(.rn-edge, .rn-mark) {
+  stroke: #2e5ca6;
 }
 
 /* 低い音の箱: 橙の四角と立方体（今までの暖色の四角＋立方体と同じ手がかり）。 */
@@ -310,12 +319,11 @@ body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"
   fill: #d98700;
 }
 
-body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-nogo .rn-shine {
-  fill: none;
-  stroke: #ffe2a6;
-  stroke-width: 6;
+body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-nogo :is(.rn-edge, .rn-mark) {
+  stroke: #8a5431;
 }
 
+/* 立方体の3つの面。光の当たる上がいちばん明るく、右が陰る。 */
 body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-nogo .rn-mark-top {
   fill: #ffffff;
 }
@@ -325,16 +333,20 @@ body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"
 }
 
 body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note.is-nogo .rn-mark-right {
-  fill: #ffd27a;
+  fill: #f2cf9e;
 }
 
-/* できた（押せた・待てた）: 今までと同じく緑に変わる。 */
+/* できた（押せた・待てた）: 今までと同じく緑に変わる。ふちと印の線も、緑の濃い色にする。 */
 body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note:is(.is-hit, .is-correctRejection) .rn-body {
   fill: #03af7a;
 }
 
 body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note:is(.is-hit, .is-correctRejection) .rn-shade {
   fill: #02875e;
+}
+
+body:not(.high-contrast) .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note:is(.is-hit, .is-correctRejection) :is(.rn-edge, .rn-mark) {
+  stroke: #016247;
 }
 
 /* --- 判定の文字・つづけての札・盾 ------------------------------------------- */
@@ -514,9 +526,14 @@ body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhy
   stroke: #000000;
 }
 
+/* 看板の印の光・陰り・影は出さない（白い板と黒いふちだけにする）。 */
+body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-cabinet-icon .gi-soft {
+  display: none;
+}
+
 /* 玉: 高い音は白い丸に黒い星、低い音は黒い四角に白い立方体（形と塗りの両方で分かれる。
    今までのくっきり表示の、白い丸 / 縞の四角と同じ強さの違い）。 */
-body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note .rn-shine {
+body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-note :is(.rn-shine, .rn-soft) {
   display: none;
 }
 
@@ -555,6 +572,6 @@ body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhy
   fill: #000000;
 }
 
-body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-shield .gs-shine {
+body.high-contrast .module-rhythm.has-world-art[data-rhythm-theme="gonogo"] .rhythm-shield :is(.gs-shine, .gs-soft) {
   display: none;
 }

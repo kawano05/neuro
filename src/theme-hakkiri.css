@@ -1494,11 +1494,34 @@ body.user-world .game-exit::before {
   }
 }
 
+/* 白いふち（art/artKit.js の withRim が、絵の下に敷いたもう1組）。どの部品も白い太い線で描くので、
+   絵の外側に、シールのような白い縁が出る。以前は drop-shadow を重ねていた。動いている絵にフィルターを
+   掛けると毎フレーム掛け直すことになり、古い iPad で重い（2026-11-28）。
+   線の太さは画面の上で決まる（絵の大きさが変わっても、縁は同じ太さ）。 */
+.art-rim {
+  display: none;
+}
+
+.art-rim * {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 1;
+  fill-opacity: 1;
+  stroke-opacity: 1;
+}
+
+.art-rim [fill="none"] {
+  fill: none;
+}
+
 /* 海の上でも絵が沈まないよう、シールのような白いふちを付ける
    （クジラの青・イルカの水色は、そのままだと海と近い）。 */
-.module-pop.is-sea .pop-figure svg {
-  filter: drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff) drop-shadow(0 3px 0 #ffffff)
-    drop-shadow(0 -3px 0 #ffffff) drop-shadow(0 10px 12px rgba(0, 20, 60, 0.45));
+.module-pop.is-sea .pop-figure .art-rim {
+  display: inline;
 }
 
 .module-pop.is-sea .pop-word {
@@ -1568,8 +1591,14 @@ body.user-world .game-exit::before {
   width: clamp(120px, 17vmin, 210px);
   aspect-ratio: 200 / 240;
   transform-origin: 50% 100%;
-  filter: drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff) drop-shadow(0 3px 0 #ffffff)
-    drop-shadow(0 -3px 0 #ffffff) drop-shadow(0 10px 12px rgba(0, 20, 60, 0.45));
+  /* 以前は drop-shadow を5枚重ねて、白いふちと影を付けていた。ラッコは息をして常に動くので、
+     フィルターを毎フレーム掛け直すことになり、古い iPad で重い。いまは白いふちも足もとの影も、
+     絵の中に描いてある（art/partyArt.js の otterSvg の o-rim・o-ground。2026-11-28）。 */
+}
+
+/* けっかのラッコには、前から白いふちが無い（淡い札の上に置くので、ふちが要らない）。 */
+.party-result-otter .o-rim {
+  display: none;
 }
 
 .party-otter svg,
@@ -1582,7 +1611,6 @@ body.user-world .game-exit::before {
 
 .party-otter-svg .o-jump,
 .party-otter-svg .o-all,
-.party-otter-svg .o-arm,
 .party-otter-svg .o-eyes {
   transform-box: fill-box;
 }
@@ -1596,8 +1624,24 @@ body.user-world .game-exit::before {
   animation: party-breathe 2.4s ease-in-out infinite;
 }
 
+/* 腕は、肩を軸に回る。軸は絵の座標で持つ（art/partyArt.js の OTTER_SHOULDERS と同じ数字）。
+   以前は腕の外接矩形の割合（50% 12%）で決めていたが、腕の形を変えるたびに軸がずれた。
+   絵の中には、腕そのものと、体の後ろに敷いた腕の白いふちが、同じ class で入っている。 */
 .party-otter-svg .o-arm {
-  transform-origin: 50% 12%;
+  transform-box: view-box;
+}
+
+.party-otter-svg .o-arm-l {
+  transform-origin: 62px 138px;
+}
+
+.party-otter-svg .o-arm-r {
+  transform-origin: 138px 138px;
+}
+
+/* 腕を上げているあいだだけ見える部品（肉球）。games/partyStage.js の armsUp が出す。 */
+.party-otter-svg .o-up {
+  opacity: 0;
 }
 
 .party-otter-svg .o-eyes {
@@ -1608,6 +1652,28 @@ body.user-world .game-exit::before {
 .party-otter-svg .o-open,
 .party-otter-svg .acc {
   display: none;
+}
+
+/* ぼうし・かんむりの下では、頭の毛束を隠す（先がはみ出す）。 */
+.has-hat .party-otter-svg .o-tuft,
+.has-crown .party-otter-svg .o-tuft {
+  display: none;
+}
+
+/* 小さいラッコ（タイミングの遊びの角・背の低い画面）は、白いふちを細くする。
+   ふちの太さは画面の上の px（絵の中で vector-effect を付けてある）。既定は絵の中の 4.5（ふち 2.25px）。 */
+.party-layer.is-timing .o-rim path,
+.party-layer.is-timing .o-rim ellipse,
+.party-layer.is-timing .o-rim circle {
+  stroke-width: 3.5px;
+}
+
+@media (max-height: 500px) {
+  .party-layer.is-beginner .o-rim path,
+  .party-layer.is-beginner .o-rim ellipse,
+  .party-layer.is-beginner .o-rim circle {
+    stroke-width: 3.5px;
+  }
 }
 
 .is-cheering .party-otter-svg .o-happy,
@@ -1795,8 +1861,11 @@ body.user-world .game-exit::before {
   animation-delay: -0.21s;
 }
 
-.party-parade-item:not(.is-fish) {
-  filter: drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff) drop-shadow(0 3px 0 #ffffff) drop-shadow(0 -3px 0 #ffffff);
+/* パレードの絵の白いふち。絵の下に敷いた白い組（art/artKit.js の withRim）を出す。以前は drop-shadow を
+   4枚重ねていたが、跳ね続ける絵にフィルターを掛けると、古い iPad で重い（2026-11-28）。
+   魚（.is-fish）は、絵そのものが白いふちを持っているので、敷かない（art/partyThemeArt.js の paradeItems）。 */
+.party-parade-item .art-rim {
+  display: inline;
 }
 
 @keyframes party-parade-hop {
@@ -1950,10 +2019,9 @@ body.user-world .game-exit::before {
   overflow: visible;
 }
 
+/* 風船の縁の線は、絵（art/beginnerArt.js の BALLOON_ART）が光と影で描く。ここで輪郭を足さない。 */
 .balloon-svg .balloon-body {
   fill: var(--balloon);
-  stroke: rgba(0, 0, 0, 0.18);
-  stroke-width: 2px;
 }
 
 .balloon.is-popping .balloon-svg {
@@ -2296,17 +2364,31 @@ body.user-world.user-activity-mode .tabbar {
   }
 }
 
-/* バット: 手元（左下）を軸に、休みは手前（下）へ、振ると上（投げた人のほう）へ。 */
+/* バット: 手元（左下）を軸に、休みは手前（下）へ、振ると上（投げた人のほう）へ。
+   バットの絵は2本ある（games/baseball.js）。この .bb-bat は「振るバット」で、押したあいだだけ見える。
+   動きは前と同じ（下から上へ、ホームの上を通ってボールを打ち返す）。待っているあいだは隠れていて、
+   代わりに「構えのバット」（.bb-bat-ready。肩の後ろに立てた形）が見える。
+   隠すのは visibility。位置と大きさは残るので、素振りの輪（fx の pointOf）と、おおさわぎの仲間を
+   主役に重ねない検査（tests/web-smoke.mjs・tests/party-visual.mjs）は、前と同じ場所を見る。
+   display:none にすると、その場所が消える。 */
 .bb-bat {
   transform-box: view-box;
   transform-origin: 262px 560px;
   transform: rotate(20deg);
   transition: transform 0.14s ease-out;
+  visibility: hidden;
 }
 
 .bb-bat.is-swinging {
   transform: rotate(-64deg);
   transition-duration: 0.09s;
+  visibility: visible;
+}
+
+/* 振っているあいだは、構えのバットを隠す（古い iPad でも効くよう、:has() ではなく隣の要素で選ぶ。
+   だから .bb-bat-ready は .bb-bat のすぐ後ろに置く）。 */
+.bb-bat.is-swinging + .bb-bat-ready {
+  visibility: hidden;
 }
 
 /* ピッチャーの右腕: 肩を軸に、投げた瞬間だけ前（下）へ振る（games/baseball.js の throwPitch）。 */
@@ -2432,6 +2514,17 @@ body.user-world.user-activity-mode .tabbar {
 
 .coloring-art .cl-line:not(.is-colored) {
   fill: none;
+}
+
+/* 光・影・ほっぺの面（games/coloring.js が data-soft の部品に付ける）。線画のあいだは出さず、
+   その場所に色がつく回に、ふわっと出る。 */
+.coloring-art .cl-soft {
+  transition: opacity 0.45s ease;
+}
+
+.coloring-art .cl-soft:not(.is-colored) {
+  stroke: none;
+  opacity: 0;
 }
 
 /* 絵のまわりの星（games/coloring.js の SKY_STARS）。押すたびに色がつく。

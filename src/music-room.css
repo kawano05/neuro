@@ -4,6 +4,8 @@
    上の段に ことば（すきな がっき）か 先生と吹き出し（せんせいと）、下の段に楽器が6つ並ぶ。
    黄色い枠（#FFC83D、走査の枠と同じ色と太さ）が楽器を順に回る。押すと、枠の楽器がはずむ。
    測定の課題ではない（そくていの回の決まりは関わらない）。くっきり表示では白黒の面にする。
+   札・ことば・吹き出しの線は、絵（輪郭線を使わない描き方）に合わせた やわらかい木の色（#C9A66E）。
+   黒い線は、いま鳴らせる楽器の札だけに残す（黄色い枠の芯とつながって、枠がはっきり見える）。
    ===================================================================== */
 
 .game-stage-content.module-music {
@@ -23,13 +25,15 @@
   justify-items: center;
 }
 
-/* 背景（壁・黒板・床）。動かさない。 */
+/* 背景（壁・黒板・床）。動かさない。
+   濃さは 0.3（前は、この決まりが入れ物と中の svg の両方にかかっていて、0.55 × 0.55 だった。
+   同じ濃さを、入れ物だけで出す）。 */
 .music-room-backdrop {
   position: absolute;
   inset: -80px -20px -24px;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.3;
 }
 
 .music-room-backdrop svg {
@@ -51,7 +55,7 @@
 
 .music-word {
   padding: 10px 20px;
-  border: 3px solid #1a1a1a;
+  border: 3px solid #c9a66e;
   border-radius: 18px;
   background: #ffffff;
   font-size: clamp(22px, 3.4vmin, 34px);
@@ -79,7 +83,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 20px 10px 12px;
-  border: 4px solid #1a1a1a;
+  border: 4px solid #c9a66e;
   border-radius: 24px;
   background: #ffffff;
 }
@@ -91,8 +95,8 @@
   top: 50%;
   width: 22px;
   height: 22px;
-  border-left: 4px solid #1a1a1a;
-  border-bottom: 4px solid #1a1a1a;
+  border-left: 4px solid #c9a66e;
+  border-bottom: 4px solid #c9a66e;
   background: #ffffff;
   transform: translateY(-50%) rotate(45deg);
 }
@@ -107,7 +111,8 @@
   font-weight: 800;
 }
 
-.music-bubble.is-correct {
+.music-bubble.is-correct,
+.music-bubble.is-correct::before {
   border-color: #03af7a;
   background: #e6f8f1;
 }
@@ -157,10 +162,10 @@
   align-items: center;
   justify-items: center;
   padding: 10px 8px 8px;
-  border: 4px solid #1a1a1a;
+  border: 4px solid #c9a66e;
   border-radius: 20px;
   background: #ffffff;
-  box-shadow: 0 6px 0 rgba(26, 26, 26, 0.18);
+  box-shadow: 0 6px 0 rgba(150, 96, 44, 0.26);
 }
 
 .music-instrument-frame {
@@ -176,9 +181,12 @@
   font-weight: 800;
 }
 
-/* いま鳴らせる楽器（枠）。走査の枠と同じ黒の芯と黄色の帯。 */
+/* いま鳴らせる楽器（枠）。走査の枠と同じ黒の芯と黄色の帯。
+   札の線も黒に戻す（黒い線＋黒の芯＋黄色の帯で、前と同じ見え方。ほかの札の線が やわらかいぶん、
+   枠の付いた札が前よりはっきり分かれる）。 */
 .music-instrument.is-cursor {
   z-index: 2;
+  border-color: #1a1a1a;
   box-shadow:
     0 0 0 3px #1a1a1a,
     0 0 0 12px #ffc83d;
@@ -243,6 +251,10 @@ body.high-contrast .music-bubble {
 body.high-contrast .music-bubble::before {
   border-color: #ffffff;
   background: #000000;
+}
+
+body.high-contrast .music-instrument:not(.is-cursor) {
+  box-shadow: 0 6px 0 rgba(26, 26, 26, 0.18);
 }
 
 body.high-contrast :is(.music-instrument-frame, .music-bubble-art, .music-teacher) svg {

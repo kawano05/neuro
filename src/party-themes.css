@@ -20,27 +20,29 @@
   translate: -50% 0;
 }
 
-/* つり下げるひもと、結び目の輪（遊びの言葉に かからない短さ）。 */
+/* つり下げるひもと輪、玉の上の留め具（絵は art/partyThemeArt.js の kusudamaCordSvg。玉の座標で 70,-52 から 60x66）。
+   留め具は玉の上に かぶさるので、半分より手前。 */
 .kusu-cord {
   position: absolute;
-  bottom: 100%;
-  left: 50%;
-  width: 4px;
-  height: 26%;
-  margin-left: -2px;
-  background: #1a1a1a;
+  bottom: 93%;
+  left: 35%;
+  z-index: 2;
+  width: 30%;
+  height: 33%;
 }
 
-.kusu-cord::before {
+/* 中から下がる紙テープ。閉じた玉の後ろに隠れていて、割れると見える。幕より後ろ。 */
+.kusu-tapes {
   position: absolute;
-  top: -10px;
-  left: -6px;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 4px solid #1a1a1a;
-  border-radius: 50%;
-  content: "";
+  inset: 0;
+  z-index: 0;
+}
+
+.kusu-cord svg,
+.kusu-tapes svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .kusu-half {
@@ -69,8 +71,11 @@
   overflow: visible;
 }
 
-.kusu-half.is-right svg {
-  transform: scaleX(-1);
+/* 玉の内側（切り口の厚みと、朱の中）。閉じているあいだは継ぎ目の上で幅 0 につぶしておき、割れるときに広げる。 */
+.kusu-inside {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  scale: 0 1;
 }
 
 /* 割れると下へのびる幕（はじめは縦につぶしておく）。 */
@@ -80,8 +85,8 @@
   left: 50%;
   z-index: 0;
   padding: 0.25em 0.8em 0.3em;
-  border: 4px solid #1a1a1a;
-  border-top: 12px solid #ff4b00;
+  border: 4px solid #be2d20;
+  border-top: 12px solid #e6402f;
   border-radius: 4px 4px 10px 10px;
   background: #ffffff;
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
@@ -97,14 +102,27 @@
 
 /* --- 額縁と金の札（ぬりえ。できた絵のまわりにはまる） ------------------------- */
 
+/* 金の木枠。光は左上から: 上と左の面が金、右と下の面が影の金（角は斜めに合わさる）。外と内の縁は
+   金の濃い色の細い線、面の途中に淡い溝を1本（::before）。黒い輪郭線は使わない。 */
 .party-frame {
   position: absolute;
   z-index: 2;
   box-sizing: border-box;
-  border: var(--frame, 14px) ridge #f6aa00;
+  border: var(--frame, 14px) solid #f6aa00;
+  border-right-color: #d98700;
+  border-bottom-color: #d98700;
   border-radius: 4px;
-  outline: 3px solid #1a1a1a;
-  box-shadow: inset 0 0 0 3px #1a1a1a, 0 6px 0 rgba(0, 0, 0, 0.22);
+  outline: 2px solid #a66300;
+  box-shadow: inset 0 0 0 2px #a66300, 0 6px 0 rgba(0, 0, 0, 0.22);
+}
+
+.party-frame::before {
+  position: absolute;
+  inset: calc(var(--frame, 14px) * -0.64);
+  border: 2px solid #ffe5cc;
+  border-radius: 2px;
+  content: "";
+  opacity: 0.7;
 }
 
 .party-frame-rosette {
