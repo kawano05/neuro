@@ -131,6 +131,52 @@ test("practice slot runs keep supporter values and the recorded variable seed", 
   assert.equal(resolved.seed, "slot-practice-test");
 });
 
+test("practice slot runs widen the match window in step with a slower reel, and measurement runs never do", () => {
+  const preset = slotPresets["slot-l1"];
+  const practice = (slotCycleMs, slotToleranceMs = 220) =>
+    resolveSlotDifficulty("slot-l1", { difficultyMode: "practice", slotCycleMs, slotToleranceMs }, preset, "seed");
+  // 絵1つぶん（1周 ÷ 絵の数）に対する広さ。ふつうの速さでの割合を、遅くしても保つ。
+  const share = ({ cycleMs, toleranceMs }) => toleranceMs / (cycleMs / preset.symbolCount);
+  const normal = practice(preset.cycleMs);
+  assert.equal(normal.toleranceMs, 220, "ふつうの速さは設定のミリ秒のまま");
+  for (const cycleMs of [7200, 9600, 12000, 24000, 30000]) {
+    const slow = practice(cycleMs);
+    assert.ok(Math.abs(share(slow) - share(normal)) < 0.002, `1周 ${cycleMs}ms でも、絵1つぶんに対する広さは同じ`);
+  }
+  assert.equal(practice(24000).toleranceMs, 1100);
+  // ふつうより速いときは広げない（設定のミリ秒のまま）。
+  assert.equal(practice(3200).toleranceMs, 220);
+  // となりの絵と取り違えない上限（1周の 1/12）は越えない。
+  assert.equal(practice(24000, 600).toleranceMs, 2000);
+  assert.equal(practice(12000, 600).toleranceMs, 1000);
+  // そくていの回は、遅い設定が保存されていても protocol の値のまま。
+  for (const gameId of ["slot-l1", "slot-l2"]) {
+    const measured = resolveSlotDifficulty(
+      gameId,
+      { difficultyMode: "measure", slotCycleMs: 24000, slotToleranceMs: 400 },
+      slotPresets[gameId],
+      "ignored"
+    );
+    assert.equal(measured.cycleMs, MEASUREMENT_PROTOCOL.slot[gameId].cycleMs);
+    assert.equal(measured.toleranceMs, MEASUREMENT_PROTOCOL.slot[gameId].toleranceMs);
+  }
+  // 今の値では、そくていの1周（3200）が ふつうの1周（4800）より短いので、広げる式を通っても 1倍になる。
+  // ふつうの1周が そくていより短い preset を渡して、そくていの回が式そのものを通らないことを確かめる。
+  const shortPreset = { ...slotPresets["slot-l1"], cycleMs: 1600 };
+  assert.equal(
+    resolveSlotDifficulty("slot-l1", { difficultyMode: "measure" }, shortPreset, "ignored").toleranceMs,
+    MEASUREMENT_PROTOCOL.slot["slot-l1"].toleranceMs
+  );
+  // 3つ 止める（slot-l2）も、ひとつ 止める と同じ割合で広げる。
+  const three = resolveSlotDifficulty(
+    "slot-l2",
+    { difficultyMode: "practice", slotCycleMs: 24000, slotToleranceMs: 220 },
+    slotPresets["slot-l2"],
+    "seed"
+  );
+  assert.equal(three.toleranceMs, 1100);
+});
+
 test("calibration stays on its own protocol in both modes", () => {
   // 基準オフセットの測定手順そのもの。ここが動くと、それを窓中心補正に使う
   // 全セッションの判定が影響を受ける。

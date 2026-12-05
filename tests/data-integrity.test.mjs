@@ -484,7 +484,7 @@ test("sanitizeState rejects invalid shapes, enums and unsafe ranges item by item
   assert.equal(sanitized.settings.scanInterval, 800);
   assert.equal(sanitized.settings.autoScan, true);
   assert.equal(sanitized.settings.judgmentWindowMs, 1500);
-  assert.equal(sanitized.settings.rhythmBpm, 20);
+  assert.equal(sanitized.settings.rhythmBpm, 10);
   assert.equal(sanitized.settings.countInBeats, 16);
   assert.equal(sanitized.settings.targetBeats, null);
   assert.equal(sanitized.logs.length, MAX_LOG_ENTRIES);

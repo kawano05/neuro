@@ -16,7 +16,7 @@
    ===================================================================== */
 
 .game-stage-content.module-crane.has-world-art {
-  background: #d7f4ea;
+  background: #0c1f3d;
 }
 
 /* れんしゅうでは箱へ高さを割り当て、状態札と受け皿は別の行に保つ。
@@ -96,7 +96,7 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #e1f2ed, #edf6f2);
+  background: linear-gradient(180deg, #11284c, #0a1933);
 }
 
 /* 床の境目だけを静かに示す。台や主役の寸法には触れない。 */
@@ -105,8 +105,8 @@
   position: absolute;
   inset: 88% 0 0;
   pointer-events: none;
-  border-top: 1px solid #d5e5df;
-  background: #e4efea;
+  border-top: 1px solid #244370;
+  background: #08152b;
 }
 
 /* --- 台（看板・ガラスの枠・本体） --------------------------------------- */
@@ -124,9 +124,9 @@
 }
 
 .module-crane.has-world-art .crane-score {
-  background: #ffffff;
-  color: #1a1a1a;
-  box-shadow: 0 0 0 3px #1a1a1a;
+  background: #0d2140;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px #7ce0ff;
 }
 
 /* ガラスの枠: 桃色。外側は黒（枠の太さは変えず、内側に重ねて描く）。 */
@@ -165,27 +165,34 @@
 }
 
 .module-crane.has-world-art .crane-status {
-  background: #ffffff;
-  color: #1a1a1a;
-  box-shadow: 0 0 0 3px #1a1a1a;
+  background: #0d2140;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px #7ce0ff;
+}
+
+.module-crane.has-world-art .crane-status rt,
+.module-crane.has-world-art .crane-score rt,
+.module-crane.has-world-art .crane-tray-label rt {
+  color: inherit;
+  opacity: 0.9;
 }
 
 /* 「まってね」の合図は黄色の札のまま（styles.css の .is-waiting と同じ意味）。 */
 .module-crane.has-world-art .crane-stage.is-waiting .crane-status {
   background: rgba(255, 226, 122, 0.95);
-  color: #23303f;
+  color: #1a1a1a;
 }
 
-/* 取れた景品の受け皿: 明るい面に、黒のふち。 */
+/* 取れた景品の受け皿: 白っぽい面を避けた濃紺の受け皿（白いウサギもはっきり見える）。 */
 .module-crane.has-world-art .crane-tray {
-  background: #fffdf4;
+  background: #132c52;
   box-shadow:
-    inset 0 5px 0 rgba(26, 26, 26, 0.12),
-    0 0 0 3px #1a1a1a;
+    inset 0 5px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 3px #5c82b8;
 }
 
 .module-crane.has-world-art .crane-tray-label {
-  color: #1a1a1a;
+  color: #e6f0ff;
 }
 
 .module-crane.has-world-art .crane-collected-item {
@@ -201,7 +208,7 @@
 /* --- 箱の中（ガラスの中）: 部屋・床のマット ---------------------------- */
 
 .module-crane.has-world-art .crane-back {
-  background: #e3ebf3;
+  background: #15325e;
 }
 
 .module-crane.has-world-art .crane-room {
@@ -216,21 +223,21 @@
 }
 
 .module-crane.has-world-art .cr-ceiling {
-  background: #d3deeb;
+  background: #0d2242;
 }
 
-/* 壁は同じパステル色の明暗だけで、奥行きを示す。 */
+/* 壁は落ち着いた濃紺の明暗だけで奥行きを示し、白いウサギ・金色の星・茶色のクマとの明度差を大きく保つ。 */
 .module-crane.has-world-art .cr-back {
-  background: #e3ebf3;
+  background: #15325e;
 }
 
 .module-crane.has-world-art .cr-wall {
-  background: #dbe5ef;
+  background: #10284c;
 }
 
 /* 手前の縁は、主役と競合しない無地にする。 */
 .module-crane.has-world-art .cr-front {
-  background: #d5e2e9;
+  background: #0b1c38;
 }
 
 .module-crane.has-world-art .crane-floor {
@@ -311,20 +318,28 @@
 
 /* 掴める範囲の輪: 色は今までの淡い黄のまま、黒いふちを付けて、どの床の上でも読めるようにする。 */
 .module-crane.has-world-art .crane-ring {
-  border-color: rgba(255, 226, 122, 0.95);
-  background: rgba(255, 226, 122, 0.2);
+  border-color: #7ce0ff;
+  background: rgba(77, 196, 255, 0.24);
   box-shadow:
-    0 0 0 2px rgba(26, 26, 26, 0.55),
-    inset 0 0 0 2px rgba(26, 26, 26, 0.3);
+    0 0 0 2px rgba(6, 18, 38, 0.85),
+    inset 0 0 0 2px rgba(6, 18, 38, 0.55);
 }
 
 .module-crane.has-world-art .crane-ring::after {
-  border: 3px dashed rgba(255, 255, 255, 0.95);
+  border: 3px dashed #ffffff;
 }
 
-/* 走査の線: 黒い太線を下に敷く（games/crane.js の syncGuideShade）。 */
+/* 走査の線: 濃紺の床でもくっきり見えるよう、濃い縁取り＋明るい水色の線にする。 */
+.module-crane.has-world-art .crane-guide {
+  stroke: #7ce0ff;
+}
+
+.module-crane.has-world-art .crane-guide.is-locked {
+  stroke: #ffd97d;
+}
+
 .module-crane.has-world-art .crane-guide-shade {
-  stroke: rgba(26, 26, 26, 0.55);
+  stroke: rgba(6, 18, 38, 0.85);
   stroke-width: 8;
   stroke-linecap: round;
   visibility: hidden;
@@ -382,8 +397,8 @@
 /* 景品の出口: 無地のふちと、奥へ落ちる暗い口。ふちは、床のマットの外周やアームと同じ
    青みの濃い灰色（黒い線にしない）。 */
 .module-crane.has-world-art .crane-chute {
-  border: 3px solid #3e4c5c;
-  background: #d5e2e9;
+  border: 3px solid #5c82b8;
+  background: #16335e;
   box-shadow: none;
 }
 
@@ -425,9 +440,9 @@ body.high-contrast .module-crane.has-world-art .crane-tray-label {
   place-items: center;
   min-width: 44px;
   padding: 2px 8px;
-  border: 2px solid #1a1a1a;
+  border: 2px solid #7ce0ff;
   border-radius: 999px;
-  background: #ffffff;
-  color: #1a1a1a;
+  background: #0d2140;
+  color: #ffffff;
   font-weight: 800;
 }

@@ -33,7 +33,7 @@ const GAME_ID = "baseball";
  * 2026-11-25 に、札はそのままで一段階ずつ遅くした（2300/1750/1300 から。打ち合わせで
  * 「タイミングの遊びは全体にもう一段階遅く」。保存は札の名前なので、移し替えは要らない）。
  */
-export const PITCH_MS = { slow: 3000, normal: 2300, fast: 1750 };
+export const PITCH_MS = { verySlow: 10000, slow: 6000, normal: 2300, fast: 1750 };
 /** 構えてから投げるまで。 */
 export const WINDUP_MS = 900;
 /** ぴったり（ホームラン）の幅と、ヒットの幅（到着時刻から前後）。 */
@@ -386,6 +386,8 @@ export function createBaseballGame(ctx) {
   let releaseAt = 0;
   let arrivalAt = 0;
   let pitchMs = PITCH_MS.normal;
+  const pitchScale = () => Math.max(1, pitchMs / PITCH_MS.normal);
+  const passGraceMs = () => PASS_GRACE_MS * pitchScale();
   let flight = null;
   let rafId = null;
   let timer = null;
@@ -460,7 +462,7 @@ export function createBaseballGame(ctx) {
           const past = Math.min(1, (k - 1) * 3);
           placeBall(lerp(PLATE.x, PAST.x, past), lerp(PLATE.y, PAST.y, past), 1.1);
         }
-        if (now > arrivalAt + PASS_GRACE_MS) {
+        if (now > arrivalAt + passGraceMs()) {
           letItGo();
           return;
         }
@@ -536,7 +538,7 @@ export function createBaseballGame(ctx) {
       : { x: PLATE.x, y: PLATE.y + 20 };
     // 押せば必ず当たる回は、ぴったりの幅に限りが無い（遊びの中で切り替えられるので、1球ごとに引く）。
     const result = judgeSwing(
-      inputMs - arrivalAt,
+      (inputMs - arrivalAt) / pitchScale(),
       resolveSureHit(GAME_ID, settings) ? Number.POSITIVE_INFINITY : HOMERUN_WINDOW_MS
     );
     results.push(result);
@@ -597,7 +599,7 @@ export function createBaseballGame(ctx) {
     const at = Number.isFinite(inputMs) ? inputMs : performance.now();
     swingBat();
     logEvent({ type: "switch", label: "ボールを 打つ" });
-    if (phase === "pitching" && at >= releaseAt && at <= arrivalAt + PASS_GRACE_MS) {
+    if (phase === "pitching" && at >= releaseAt && at <= arrivalAt + passGraceMs()) {
       hit(at);
       return;
     }

@@ -12,6 +12,7 @@
 // beginnerKit.js。測定の課題ではない（taskType なし）。
 // =====================================================================
 
+import { withRim } from "../art/artKit.js";
 import { BALLOON_ART, artSvg, burstSvg } from "../art/hakkiriArt.js";
 import { BEGINNER_TARGET_PRESSES, createBeginnerFlow, playPrefsFor } from "./beginnerKit.js";
 
@@ -86,8 +87,8 @@ export function createBalloonGame(ctx) {
     const balloons = BALLOON_COLORS.map(
       (color, index) => `
         <span class="balloon" style="--balloon:${color};--i:${index}">
-          ${artSvg(BALLOON_ART, { className: "balloon-svg" })}
-          <span class="balloon-mark">${burstSvg(color)}</span>
+          ${withRim(artSvg(BALLOON_ART, { className: "balloon-svg" }))}
+          <span class="balloon-mark">${withRim(burstSvg(color))}</span>
         </span>
       `
     ).join("");

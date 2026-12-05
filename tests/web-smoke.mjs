@@ -2750,6 +2750,18 @@ async function checkSettingsDetails(page) {
       node.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
   }
+  // 絵あわせの広さは、れんしゅうの回では速さに合わせて広げて使う（1周 7.2秒なら 0.22秒 → 0.33秒）。
+  // つまみの値と違うあいだ、実際に使う値を同じ行に出し、読み上げにも渡す。
+  const usedNote = await page.locator("#slotToleranceMsUsed").evaluate((node) => ({
+    hidden: node.hidden,
+    text: node.textContent,
+    described: document.getElementById("slotToleranceMs").getAttribute("aria-describedby"),
+  }));
+  assert(
+    !usedNote.hidden && usedNote.text.includes("0.33秒") && usedNote.described.includes("slotToleranceMsUsed"),
+    `The match-window row must show the width used at the current spin speed: ${JSON.stringify(usedNote)}`
+  );
+  assert(await page.locator("#slotToleranceMsUsed").isVisible(), "The width used must be visible, not only un-hidden");
   await page.locator("#rhythmBpm").selectOption("40");
   await page.locator("#rhythmTargetBeats").selectOption("10");
   await page.locator("#fishingLimitMs").selectOption("4500");
@@ -2789,6 +2801,12 @@ async function checkSettingsDetails(page) {
     (await page.locator("#slotCycleMs").getAttribute("aria-describedby")).includes("slotCycleMsReason"),
     "The reason must be read with the control"
   );
+  // そくていの回は、いまの速さでの広さを出さない（固定の理由が、そくていで使う値を伝える）。
+  assert(
+    (await page.locator("#slotToleranceMsUsed").isHidden()) &&
+      !(await page.locator("#slotToleranceMs").getAttribute("aria-describedby")).includes("slotToleranceMsUsed"),
+    "A measured run must not keep the practice width on the match-window row"
+  );
   assert(
     !(await page.locator("#scanInterval").isDisabled()),
     "Settings that are not measured stay usable while measuring"
@@ -2801,6 +2819,11 @@ async function checkSettingsDetails(page) {
   assert(
     !(await page.locator("#slotCycleMs").getAttribute("aria-describedby")).includes("Reason"),
     "A usable control must not read a stale reason"
+  );
+  assert(
+    (await page.locator("#slotToleranceMsUsed").isVisible()) &&
+      (await page.locator("#slotToleranceMsUsed").textContent()).includes("0.33秒"),
+    "Back in practice, the match-window row must show the width used again"
   );
   assert(
     JSON.stringify(await savedSettings()) === JSON.stringify(changed),
@@ -2971,6 +2994,12 @@ async function checkSettingsReset(page) {
   await openSettingsDetails(page, "play");
   await setRange("slotCycleMs", "7200");
   await setRange("slotToleranceMs", "100");
+  // 1周 7.2秒では、広さ 0.1秒を 0.15秒に広げて使う。既定に戻したら、この添え書きも消える。
+  assert(
+    (await page.locator("#slotToleranceMsUsed").isVisible()) &&
+      (await page.locator("#slotToleranceMsUsed").textContent()).includes("0.15秒"),
+    "The match-window row must show the width used before the reset"
+  );
   await page.locator("#slotL2Rounds").focus();
   await page.keyboard.press("Tab");
   assert(
@@ -2987,6 +3016,11 @@ async function checkSettingsReset(page) {
   assert(
     (await page.locator("#slotCycleMs").inputValue()) === String(defaultState.settings.slotCycleMs),
     "The slider must show the restored value"
+  );
+  assert(
+    (await page.locator("#slotToleranceMsUsed").isHidden()) &&
+      !(await page.locator("#slotToleranceMs").getAttribute("aria-describedby")).includes("slotToleranceMsUsed"),
+    "Reset must take the stale width off the match-window row"
   );
   const status = page.locator("#slotResetStatus");
   await status.waitFor({ state: "visible" });

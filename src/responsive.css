@@ -11,17 +11,17 @@
   line-height: 1.35;
 }
 .session-mode[hidden] { display: none; }
-.is-ready { --ready-ground: #e3f4ec; }
+.is-ready { --ready-ground: #0f1e36; }
 body.game-mode.user-world .game-stage-content.is-ready {
   padding: max(78px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 92px max(20px, env(safe-area-inset-left));
   background: var(--ready-ground);
-  color: #1a1a1a;
+  color: #f8fbff;
   overflow: hidden;
 }
-.is-ready[data-ready-world="reel"] { --ready-ground: #ddf5ff; }
-.is-ready[data-ready-world="arm"] { --ready-ground: #d7f4ea; }
-.is-ready[data-ready-world="fish"] { --ready-ground: #d9f3ff; }
-.is-ready[data-ready-world="high"] { --ready-ground: #f6ddf6; }
+.is-ready[data-ready-world="reel"] { --ready-ground: #132347; }
+.is-ready[data-ready-world="arm"] { --ready-ground: #0e2240; }
+.is-ready[data-ready-world="fish"] { --ready-ground: #0f294d; }
+.is-ready[data-ready-world="high"] { --ready-ground: #1c183b; }
 /* 遊ぶ前の説明の画面（games/gameHost.js の renderReady と games/readyScreen.js）。
    以前は styles.css（暗い地）→ theme-hakkiri.css（紺の地）→ ここ（明るい地）の3枚が同じ
    要素を上書きしていて、前の2枚は見えない規則だった。いまはこの1か所だけで決める。
@@ -55,7 +55,7 @@ body.game-mode.user-world .game-stage-content.is-ready {
   height: auto;
   aspect-ratio: 360 / 176;
   overflow: hidden;
-  border: 3px solid #1a1a1a;
+  border: 3px solid #5c82b8;
   border-radius: 20px;
   background: var(--tile-thumb, #12305e);
 }
@@ -68,7 +68,7 @@ body.game-mode.user-world .game-stage-content.is-ready {
 .game-ready-icon {
   display: grid;
   place-items: center;
-  color: #5a2a80;
+  color: #d8b4fe;
   font-size: clamp(2.6rem, 7vmin, 4rem);
 }
 .game-ready-title {
@@ -105,9 +105,10 @@ body.game-mode.user-world .game-stage-content.is-ready {
   flex: 0 0 auto;
   width: 1.9em;
   height: 1.9em;
-  border: 2px solid #1a1a1a;
+  border: 2px solid #7ce0ff;
   border-radius: 50%;
-  background: #fff;
+  background: #1a3358;
+  color: #ffffff;
   place-items: center;
   font-size: 0.82em;
   font-weight: 800;
@@ -117,10 +118,11 @@ body.game-mode.user-world .game-stage-content.is-ready {
   display: none;
 }
 .game-ready-go {
-  padding: 6px 12px;
+  padding: 6px 14px;
+  border: 2px solid #5c82b8;
   border-radius: 999px;
-  background: #fff;
-  color: #1a1a1a;
+  background: #1a3358;
+  color: #f8fbff;
   font-size: clamp(16px, 2vmin, 23px);
   font-weight: 700;
   line-height: 1.5;
@@ -136,7 +138,7 @@ body.game-mode.user-world .game-stage-content.is-ready {
   justify-content: center;
   gap: 16px;
   width: min(90%, 720px);
-  color: #1a1a1a;
+  color: #f8fbff;
   font-weight: 800;
 }
 #gameReadyControls[hidden], #gameReadyPrevious[hidden], #gameReadyForward[hidden], .game-ready-steps li[hidden] { display: none; }
@@ -153,16 +155,16 @@ body.game-mode.user-world .game-stage-content.is-ready {
   min-width: 44px;
   min-height: 52px;
   padding: 6px 12px;
-  border: 2px solid #1a1a1a;
-  background: #fff;
-  color: #1a1a1a;
+  border: 2px solid #6991c7;
+  background: #1a3358;
+  color: #fff;
   font-size: 18px;
 }
 #gameReadyStart {
   min-width: clamp(180px, 26vmin, 300px);
   min-height: clamp(56px, 8vmin, 76px);
   padding: 8px 28px;
-  border: 3px solid #1a1a1a;
+  border: 3px solid #7ce0ff;
   border-radius: 16px;
   background: #005aff;
   color: #fff;
@@ -235,14 +237,14 @@ body.result-mode.user-world #resultView {
   grid-template-rows: auto minmax(0, auto) auto auto;
   align-content: safe center;
   gap: clamp(8px, 2vh, 24px);
-  background: #e3f4ec;
-  color: #1a1a1a;
+  background: #0f1e36;
+  color: #f8fbff;
   overflow: hidden;
 }
-body.result-mode.user-world #resultView[data-world="reel"] { background: #ddf5ff; }
-body.result-mode.user-world #resultView[data-world="fish"] { background: #d9f3ff; }
-body.result-mode.user-world #resultView[data-world="high"] { background: #f6ddf6; }
-body.result-mode.user-world #resultView[data-world="pop"] { background: #e5f4ff; }
+body.result-mode.user-world #resultView[data-world="reel"] { background: #132347; }
+body.result-mode.user-world #resultView[data-world="fish"] { background: #0f294d; }
+body.result-mode.user-world #resultView[data-world="high"] { background: #1c183b; }
+body.result-mode.user-world #resultView[data-world="pop"] { background: #0d2242; }
 body.result-mode.user-world .result-stats {
   margin: 0;
   border: 0;
@@ -284,6 +286,16 @@ body.result-mode.user-world #resultView .hk-result-item { width: clamp(56px, 14.
 body.result-mode.user-world #resultView .result-details > summary { min-height: 44px; }
 body.result-mode.user-world #resultView .calibration-offer { grid-row: 3; margin: 0; }
 body.result-mode.user-world #resultView .party-result-main { flex-shrink: 1; }
+/* はじめの遊びの見出し（「できた！ 楽しかったね」）は、地の字の色（明るい字）を継ぐ。styles.css の
+   `.completion-result-title`（--ink。白い地のころの濃い緑）のままだと、紺の地に沈んで読めない。 */
+body.result-mode.user-world #resultView .completion-result-title { color: inherit; }
+/* 白い面を持つ部品（支援者むけの数字の札・保存の案内）の字は、濃い字にする。面は --surface（白）の
+   ままなので、地の明るい字を継ぐと白い札に白い字になる。 */
+body.result-mode.user-world #resultView .summary-tile,
+body.result-mode.user-world #resultView .calibration-offer { color: #1a1a1a; }
+/* けっかが無いときの一文は、地の上に直接出る。札の中の補足（.summary-tile p）は白い面の上なので、
+   そのまま（--muted）。 */
+body.result-mode.user-world #resultStats > .panel-note { color: var(--hk-sub); }
 body.high-contrast.result-mode.user-world #resultView { background: #000; color: #fff; }
 body.high-contrast.result-mode.user-world #resultView .hk-result-summary,
 body.high-contrast.result-mode.user-world #resultView .hk-result-title,

@@ -27,7 +27,8 @@ const box = (x, y, width, height, rx, fill, extra = "") =>
 
 /** 足もとの影（白い札の上に置いた物の、やわらかい影）。 */
 const GROUND = radialGradient("ground", [0.5, 0.5, 0.5], [[0, TONE.navy.deep, 0.26], [0.6, TONE.navy.deep, 0.1], [1, TONE.navy.deep, 0]]);
-const ground = (cx, cy, rx, ry) => oval(cx, cy, rx, ry, paint("ground"));
+// data-soft: 白いふち（art/artKit.js の withRim）は、この影を敷かない（敷くと、影が白いこぶになる）。
+const ground = (cx, cy, rx, ry) => oval(cx, cy, rx, ry, paint("ground"), ' data-soft="1"');
 
 // --- りんご（赤）----------------------------------------------------------
 const APPLE = TONE.vermilion;

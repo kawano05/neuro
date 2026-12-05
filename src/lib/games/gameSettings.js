@@ -111,6 +111,7 @@ function baseballGroups() {
       key: "playPrefs.baseball.speed",
       label: { ja: "ボールの速さ", en: "Ball speed" },
       options: [
+        ["verySlow", { ja: "とても ゆっくり", en: "Very slow" }],
         ["slow", { ja: "ゆっくり", en: "Slow" }],
         ["normal", { ja: "ふつう", en: "Normal" }],
         ["fast", { ja: "はやい", en: "Fast" }],
@@ -140,16 +141,18 @@ const IN_GAME_CHOICES = {
   // 2026-11-25 に、札はそのままで値を一段階ずつ遅くした（7200/4800/3200/2800 から。
   // 前の札の値で保存された設定は、src/lib/timingLevels.js が同じ札の新しい値へ1回だけ移す）。
   slotCycleMs: [
-    [9600, { ja: "とても ゆっくり", en: "Very slow" }],
-    [7200, { ja: "ゆっくり", en: "Slow" }],
+    [24000, { ja: "とても ゆっくり", en: "Very slow" }],
+    [12000, { ja: "ゆっくり", en: "Slow" }],
     [4800, { ja: "ふつう", en: "Normal" }],
     [3200, { ja: "はやい", en: "Fast" }],
   ],
   // 「合った」にする広さ（目標の真ん中から前後何ミリ秒まで）。既定は 220（ひろい）。
   // 打ち合わせで、ほかのソフトの「遊びの中でボールの大きさをボンと変えられる」のが使いやすいと
   // 言われた（docs/design-renewal-2026-09-25.md §1.8）。速さと並べて置く。
-  // 「とても ひろい」は 2026-10-21 に足した（「幅がさらに広くなる設定が欲しい」）。となりの絵と
-  // 取り違えない上限（1周の 1/12）で押さえるので、ゆっくりと組み合わせるほど広くなる。
+  // 「とても ひろい」は 2026-10-21 に足した（「幅がさらに広くなる設定が欲しい」）。値は ふつうの
+  // 速さでの広さで、ふつうより ゆっくりにした分だけ同じ割合で広がる（絵1つぶんに対する広さが、
+  // ゆっくりにしても同じになる。「はやい」は広げず、ミリ秒のまま。difficultyMode.js の
+  // resolveSlotDifficulty）。となりの絵と取り違えない上限（1周の 1/12）で押さえる。
   slotToleranceMs: [
     [400, { ja: "とても ひろい", en: "Very wide" }],
     [220, { ja: "ひろい", en: "Wide" }],
@@ -159,7 +162,8 @@ const IN_GAME_CHOICES = {
   // 「高い音だけ」の音の速さ（1分あたりの拍数）。ふつう＝rhythmPresets（40）。
   // 2026-11-25 に一段階ずつ遅くした（40/50/60 から。src/lib/timingLevels.js）。
   rhythmBpm: [
-    [30, { ja: "ゆっくり", en: "Slow" }],
+    [12, { ja: "とても ゆっくり", en: "Very slow" }],
+    [20, { ja: "ゆっくり", en: "Slow" }],
     [null, { ja: "ふつう", en: "Normal" }],
     [50, { ja: "はやい", en: "Fast" }],
   ],
@@ -168,8 +172,8 @@ const IN_GAME_CHOICES = {
   // 2026-11-25 に一段階ずつ遅くし（1700/2200/3200 から）、「とても ゆっくり」を足した
   // （打ち合わせで「アームはいちばん遅くしても速い」。src/lib/timingLevels.js）。
   craneSweepMs: [
-    [7200, { ja: "とても ゆっくり", en: "Very slow" }],
-    [4800, { ja: "ゆっくり", en: "Slow" }],
+    [18000, { ja: "とても ゆっくり", en: "Very slow" }],
+    [9600, { ja: "ゆっくり", en: "Slow" }],
     [null, { ja: "ふつう", en: "Normal" }],
     [2200, { ja: "はやい", en: "Fast" }],
   ],
@@ -183,9 +187,16 @@ const IN_GAME_CHOICES = {
   // 長いほど、ゆっくり押しても釣れる。2026-11-25 に一段階ずつ長くした（1400/2000/3000 から。
   // src/lib/timingLevels.js）。
   fishingLimitMs: [
-    [4500, { ja: "ながい", en: "Long" }],
+    [15000, { ja: "とても ながい", en: "Very long" }],
+    [9000, { ja: "ながい", en: "Long" }],
     [null, { ja: "ふつう", en: "Normal" }],
     [2000, { ja: "みじかい", en: "Short" }],
+  ],
+  scanInterval: [
+    [6400, { ja: "とても ゆっくり", en: "Very slow" }],
+    [3600, { ja: "ゆっくり", en: "Slow" }],
+    [1600, { ja: "ふつう", en: "Normal" }],
+    [1000, { ja: "はやい", en: "Fast" }],
   ],
 };
 
@@ -231,9 +242,21 @@ export const GAME_SETTINGS = {
   balloon: { mode: "live", groups: beginnerGroups("balloon") },
   coloring: { mode: "live", groups: beginnerGroups("coloring") },
   baseball: { mode: "live", groups: baseballGroups() },
-  // 音あそび（音楽室）。枠の速さは支援者の設定「枠が動く速さ」。ここで選ぶのは おいわいだけ。
-  "music-free": { mode: "live", groups: [cheerGroup("music-free")] },
-  "music-teacher": { mode: "live", groups: [cheerGroup("music-teacher")] },
+  // 音あそび（音楽室）。遊びの中からも枠の速さ（scanInterval）をゆっくりに変えられる。
+  "music-free": {
+    mode: "live",
+    groups: [
+      { key: "scanInterval", label: SETTING_DEFINITIONS.scanInterval.label, options: IN_GAME_CHOICES.scanInterval },
+      cheerGroup("music-free"),
+    ],
+  },
+  "music-teacher": {
+    mode: "live",
+    groups: [
+      { key: "scanInterval", label: SETTING_DEFINITIONS.scanInterval.label, options: IN_GAME_CHOICES.scanInterval },
+      cheerGroup("music-teacher"),
+    ],
+  },
   "slot-l1": { mode: "restart", groups: timingGroups("slot-l1") },
   "slot-l2": { mode: "restart", groups: timingGroups("slot-l2") },
   gonogo: { mode: "restart", groups: timingGroups("gonogo") },

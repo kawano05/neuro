@@ -213,12 +213,33 @@ export function unavailableReason(field, settings) {
   return kind ? LOCKS[kind].reason(field, supporterLang(settings)) : "";
 }
 
-/** 行の読み上げに渡す説明の id（名前の下の1文・選んだものの説明・注記・変えられない理由）。 */
+/**
+ * つまみの値と、いまの設定で実際に使う値が違うときに、行へ添える文。同じなら ""。
+ *
+ * 絵あわせの「合った」にする広さは、れんしゅうの回では、1周がふつうより遅い分だけ広げ、となりの絵と
+ * 取り違えない上限で押さえて使う（settingDefinitions.js の used）。つまみの数字だけを出すと、評価ログの
+ * 「合う幅」と食い違って見える。画面に出る文どうしを比べるので、端数だけの違いでは出さない。
+ * 実際に使う値が つまみより小さいとき（上限で押さえたとき）は、capNote の文にする。
+ * いま変えられない項目には出さない（そくていの回と「押せば必ず当たる」の回は、変えられない理由が伝える）。
+ */
+export function usedValueNote(field, settings) {
+  if (!field.used || unavailableReason(field, settings)) return "";
+  const lang = supporterLang(settings);
+  const usedValue = field.used.value(settings);
+  const knobValue = fieldValue(field, settings);
+  const used = formatFieldValue(field, usedValue, lang);
+  if (used === formatFieldValue(field, knobValue, lang)) return "";
+  const capped = field.used.capNote && usedValue < knobValue;
+  return say(capped ? field.used.capNote : field.used.note, lang, { value: used });
+}
+
+/** 行の読み上げに渡す説明の id（名前の下の1文・選んだものの説明・注記・実際に使う値・変えられない理由）。 */
 export function describedByIds(field, settings) {
   return [
     `${field.id}Hint`,
     ...(field.description ? [`${field.id}Description`] : []),
     ...(field.key === "switchControlMode" && settings?.switchControlMode === true ? ["switchControlModeNotice"] : []),
+    ...(usedValueNote(field, settings) ? [`${field.id}Used`] : []),
     ...(unavailableReason(field, settings) ? [`${field.id}Reason`] : []),
   ].join(" ");
 }

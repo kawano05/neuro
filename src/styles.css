@@ -637,6 +637,17 @@ body.high-contrast .supporter-message {
   line-height: 1.5;
 }
 #settings .setting-reason[hidden] { display: none; }
+/* つまみの値と、いまの設定で実際に使う値が違うときの添え書き（settingsFields.js の usedValueNote）。
+   つまみの数字のすぐ下に、右にそろえて置く。.setting-row small の display:block が hidden を
+   打ち消すので、[hidden] を添える。 */
+#settings .setting-used {
+  grid-column: 1 / -1;
+  margin: -6px 0 0;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+}
+#settings .setting-used[hidden] { display: none; }
 body.high-contrast #settings .setting-reason { border-left-color: #000000; background: #ffffff; color: #000000; }
 /* くわしい設定のまとまりごとの「既定に戻す」（SettingsReset.svelte）。項目の下に左から置き、
    押したあとの知らせをすぐ下に出す。 */

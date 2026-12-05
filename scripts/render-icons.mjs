@@ -37,7 +37,7 @@ const ICONS = [
 
 // 起動画面: アプリの地（白・theme-hakkiri.css の --hk-paper）の真ん中にアイコン。
 const SPLASHES = [
-  ["resources/splash.png", "#FFFFFF"],
+  ["resources/splash.png", "#0F1E36"],
   ["resources/splash-dark.png", "#12305E"],
 ];
 

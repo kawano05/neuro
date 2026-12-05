@@ -32,7 +32,7 @@ export const MUSIC_FREE_PRESSES = 10;
 export const MUSIC_TEACHER_ROUNDS = 5;
 /** 枠の速さの範囲（state.js の scanInterval の sanitize と同じ）。 */
 const CURSOR_MIN_MS = 800;
-const CURSOR_MAX_MS = 3200;
+const CURSOR_MAX_MS = 8000;
 const CURSOR_DEFAULT_MS = 1600;
 /** 楽器が鳴ってはずむ動き（CSS の music-instrument-play）。 */
 export const MUSIC_PLAY_MS = 600;
@@ -270,7 +270,7 @@ export function createMusicRoomGame(mode) {
       return `
         <span class="music-teacher">${musicTeacherSvg()}</span>
         <span class="music-bubble${waiting ? " is-correct" : ""}">
-          ${target ? `<span class="music-bubble-art">${musicInstrumentSvg(target)}</span>` : ""}
+          ${target ? `<span class="music-bubble-art">${musicInstrumentSvg(target, "", { rim: true })}</span>` : ""}
           <strong class="music-bubble-text">${text}</strong>
         </span>
         ${progressDotsHtml(solved, MUSIC_TEACHER_ROUNDS)}
@@ -282,7 +282,7 @@ export function createMusicRoomGame(mode) {
       const cards = MUSIC_INSTRUMENTS.map(
         (id) => `
           <span class="music-instrument" data-instrument="${id}">
-            <span class="music-instrument-frame">${musicInstrumentSvg(id)}</span>
+            <span class="music-instrument-frame">${musicInstrumentSvg(id, "", { rim: true })}</span>
             <span class="music-instrument-name">${tHtml(`music.instrument.${id}`)}</span>
           </span>
         `

@@ -16,17 +16,41 @@
    ===================================================================== */
 
 body.user-world {
-  --hk-ink: #1a1a1a;
-  --hk-sub: #3a3a3a;
-  --hk-paper: #ffffff;
+  --hk-ink: #f8fbff;
+  --hk-sub: #c4d6ee;
+  --hk-paper: #0f1e36;
+  --hk-card: #1a3258;
+  --hk-card-border: #5c82b8;
+  --hk-frame: #081224;
   --hk-blue: #005aff;
   --hk-yellow: #ffc83d;
-  --hk-ring: 0 0 0 5px var(--hk-yellow), 0 0 0 8px var(--hk-ink);
+  --hk-ring: 0 0 0 4px var(--hk-frame), 0 0 0 10px var(--hk-yellow);
   --font-round:
     "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "BIZ UDPGothic",
     "Zen Maru Gothic", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
   background: var(--hk-paper);
   color: var(--hk-ink);
+}
+
+/* 暗い地の上でふりがな（rt）が灰色（--muted）のままだと沈むため、字と同じ色を継がせる。
+   そくていの回の遊ぶ面には掛けない（docs/rules/measurement-invariance.md）。タイミングの遊び4つ
+   （リール・アーム・さかなつり・音）の面のうち、れんしゅうの回（.is-practice）でも、遊ぶ前の説明
+   （.is-ready）でもないものが、そくていの回の遊ぶ面。そこだけ外す。
+   :where() で包むのは、詳細度を上げないため（world-crane.css・world-gonogo.css の、もっと絞った
+   規則に勝たせない）。opacity は使わない: 重なりの文脈ができて、アームのガラスの箱の裏に隠した札の
+   ふりがなだけが箱の手前に出る。
+   同じ面に出る「音が鳴らせません」の案内（games/unavailableScreen.js）は遊ぶ画面ではない（遊びが
+   始まっていない）ので、すぐ下の規則で、字と同じ色に戻す。 */
+body.user-world rt:not(
+  :where(
+    #gameStageContent:is(.module-crane, .module-fishing, .module-rhythm, .slot-stage):not(.is-ready):not(.is-practice) rt
+  )
+) {
+  color: inherit;
+}
+
+body.user-world .game-unavailable rt {
+  color: inherit;
 }
 
 /* ---------------------------------------------------------------------
@@ -51,12 +75,12 @@ body.user-world .switch-dock .scan-control {
 }
 
 body.user-world .switch-dock {
-  border: 2px solid var(--hk-ink);
-  background: var(--hk-paper);
+  border: 2px solid var(--hk-card-border);
+  background: #132645;
 }
 
 body.user-world .primary-switch {
-  border: 2px solid var(--hk-ink);
+  border: 2px solid #7ce0ff;
   background: var(--hk-blue);
   color: #ffffff;
   font-size: 1.7rem;
@@ -67,7 +91,7 @@ body.user-world .topbar {
   min-height: 64px;
   margin-bottom: 0;
   padding: 4px 0 10px;
-  border-bottom: 2px solid var(--hk-ink);
+  border-bottom: 2px solid var(--hk-card-border);
 }
 
 body.user-world .brand-lockup h1 {
@@ -78,7 +102,7 @@ body.user-world .brand-lockup h1 {
 }
 
 body.user-world .brand-mark {
-  color: var(--hk-blue);
+  color: #69adff;
 }
 
 /* 「走査中／走査停止中」は利用者にも家族にも伝わらない言葉だった（docs §1.2）。
@@ -95,12 +119,25 @@ body.user-world .topbar-actions {
 body.user-world .home-supporter-menu {
   min-height: 48px;
   padding: 0 18px;
-  border: 2px solid var(--hk-ink);
+  border: 2px solid var(--hk-card-border);
   border-radius: 12px;
-  background: var(--hk-paper);
+  background: var(--hk-card);
   color: var(--hk-ink);
   font-size: 1rem;
   font-weight: 700;
+}
+
+body.user-world .tabbar {
+  border: 2px solid var(--hk-card-border);
+  background: #132645;
+}
+
+body.user-world .home-return {
+  border: 2px solid var(--hk-card-border);
+  border-radius: 12px;
+  background: var(--hk-card);
+  color: var(--hk-ink);
+  font-weight: 800;
 }
 
 body.user-world .home-supporter-menu[hidden] {
@@ -290,17 +327,17 @@ body.user-world .hk-tile {
      （中身が絶対配置のSVGだけ）の幅が0になって消える。 */
   align-items: stretch;
   gap: 0;
-  border: 2px solid var(--hk-ink);
+  border: 2px solid var(--hk-card-border);
   border-radius: 18px;
-  background: var(--hk-paper);
+  background: var(--hk-card);
   color: var(--hk-ink);
   text-align: left;
   box-shadow: none;
 }
 
 body.user-world .hk-tile:hover {
-  border-color: var(--hk-ink);
-  background: var(--hk-paper);
+  border-color: #8ab4f8;
+  background: var(--hk-card);
   box-shadow: none;
 }
 
@@ -342,7 +379,7 @@ body.user-world .hk-tile .scan-order {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--hk-ink);
+  background: #081224;
   color: #ffffff;
   place-items: center;
   font-family: var(--font-round);
@@ -354,10 +391,10 @@ body.user-world .hk-tile .scan-order {
 
 body.user-world .hk-tile .hk-tile-badge {
   padding: 4px 12px;
-  border: 2px solid var(--hk-ink);
+  border: 2px solid rgba(255, 255, 255, 0.82);
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--hk-ink);
+  background: rgba(8, 18, 36, 0.88);
+  color: #ffffff;
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.4;
@@ -443,7 +480,7 @@ body.user-world .hk-tile[data-hk-kind="other"] .scan-order {
   display: none;
 }
 
-/* 遊びではない項目（戻る・つぎのページ）は、白地の小さいボタン。
+/* 遊びではない項目（戻る・つぎのページ）は、小さいボタン。
    遊びのタイルと同じ見た目にすると、選ぶ対象に見えてしまう。 */
 body.user-world .game-tile:not(.hk-tile) {
   display: flex;
@@ -451,9 +488,9 @@ body.user-world .game-tile:not(.hk-tile) {
   padding: 0 22px;
   align-items: center;
   gap: 12px;
-  border: 2px solid var(--hk-ink);
+  border: 2px solid var(--hk-card-border);
   border-radius: 14px;
-  background: var(--hk-paper);
+  background: var(--hk-card);
   color: var(--hk-ink);
   box-shadow: none;
 }
@@ -462,6 +499,13 @@ body.user-world .game-tile:not(.hk-tile) .scan-order,
 body.user-world .game-tile:not(.hk-tile) .scan-current-label,
 body.user-world .game-tile:not(.hk-tile) .tile-description {
   display: none;
+}
+
+/* styles.css の `.module-button span` と `.scan-pager strong`（--muted、灰色）を外して、ボタンの字の
+   色を継がせる。ボタンが濃い地なので、灰色のままだと沈む（2.18:1）。 */
+body.user-world .game-tile:not(.hk-tile) .tile-text,
+body.user-world .game-tile:not(.hk-tile) .tile-text strong {
+  color: inherit;
 }
 
 body.user-world .game-tile:not(.hk-tile) .tile-icon {
@@ -1207,8 +1251,8 @@ body.user-world .game-exit::before {
 }
 
 .game-stage-content.module-pop.is-light {
-  background: #f2f7ff;
-  color: #1a1a1a;
+  background: radial-gradient(circle at 50% 42%, #1d467a 0%, #102a4e 80%);
+  color: #ffffff;
 }
 
 .pop-stage {
@@ -1933,9 +1977,10 @@ body.user-world .game-exit::before {
 .party-result-reward {
   margin-top: 8px;
   padding: 2px 18px;
-  border: 4px solid #d65db1;
+  border: 4px solid #e879c6;
   border-radius: 999px;
-  background: #ffffff;
+  background: #1c355c;
+  color: #ffffff;
   font-size: clamp(1.1rem, 2.6vw, 1.6rem);
   font-weight: 800;
 }
@@ -1970,8 +2015,8 @@ body.user-world .game-exit::before {
 }
 
 .game-stage-content.module-balloon.is-light {
-  background: linear-gradient(180deg, #bfe4ff 0%, #eaf7ff 100%);
-  color: #1a1a1a;
+  background: linear-gradient(180deg, #1b4f8c 0%, #123563 100%);
+  color: #ffffff;
 }
 
 .balloon-stage {
@@ -2022,6 +2067,32 @@ body.user-world .game-exit::before {
 /* 風船の縁の線は、絵（art/beginnerArt.js の BALLOON_ART）が光と影で描く。ここで輪郭を足さない。 */
 .balloon-svg .balloon-body {
   fill: var(--balloon);
+}
+
+/* ふうせんの白いふち（games/balloon.js が art/artKit.js の withRim で、絵の下にもう1組を敷く）。
+   地が紺・黒なので、青と紫のふうせんは色の面だけだと地に沈む（1.1〜2.3:1）。いないいない ばあ の海と
+   同じ白いふちで、どの色のふうせんも、輪郭が地と分かれるようにする。 */
+.module-balloon .balloon-svg .art-rim,
+.module-balloon .balloon-mark .art-rim {
+  display: inline;
+}
+
+.module-balloon .balloon-svg .art-rim * {
+  stroke-width: 5px;
+}
+
+/* 割れたあとの「パン」の印も同じ（青い印は、色の面だけだと地に沈む）。印は自分の色のふち
+   （太さ 2.4。絵の座標）を持つので、白いふちも絵の座標の太さにして、その外へ出す
+   （画面の上の太さで決めると、印が大きい画面では色のふちの下に隠れる）。 */
+.module-balloon .balloon-mark .art-rim * {
+  stroke-width: 5.2px;
+  vector-effect: none;
+}
+
+/* 印の下の先は絵の端に近い。ふちの分が、絵の枠（viewBox）で切られないようにする。 */
+.module-balloon .balloon-mark svg,
+.hk-result-item.is-burst svg {
+  overflow: visible;
 }
 
 .balloon.is-popping .balloon-svg {
@@ -2123,7 +2194,7 @@ body.user-world :is(#matching, #voca, #letters) .section-head h2 {
 body.user-world :is(#nextMatching, #nextLetter, #repeatPhrase) {
   min-height: 56px;
   padding: 0 24px;
-  border: 3px solid var(--hk-ink);
+  border: 3px solid #7ce0ff;
   border-radius: 16px;
   background: var(--hk-blue);
   color: #ffffff;
@@ -2133,29 +2204,32 @@ body.user-world :is(#nextMatching, #nextLetter, #repeatPhrase) {
   box-shadow: none;
 }
 
-/* 問い・伝えたいことばの札 */
+/* 問い・伝えたいことばの札（白っぽい背景によるまぶしさを抑え、濃紺の地＋明るい枠と白文字で明度差を確保） */
 body.user-world :is(#matching, #letters) .question-board,
 body.user-world #voca .message-board {
   min-height: 0;
   padding: 16px 22px 18px;
-  border: 3px solid var(--hk-ink);
+  border: 3px solid #7ce0ff;
   border-radius: 20px;
-  background: #fff6d6;
+  background: #162e52;
+  color: #ffffff;
   box-shadow: none;
 }
 
 body.user-world #voca .message-board {
-  background: #e6f4ff;
+  border-color: #4dc4ff;
+  background: #153158;
 }
 
 body.user-world :is(#matching, #voca, #letters) .metric-label {
-  color: var(--hk-ink);
+  color: #b8d4f8;
   font-size: 1rem;
   letter-spacing: 0;
 }
 
 body.user-world :is(#matching, #letters) .question-board strong,
 body.user-world #voca .message-board strong {
+  color: #ffffff;
   font-family: var(--font-round);
   font-size: clamp(1.7rem, 4.2vw, 2.8rem);
   line-height: 1.6;
@@ -2163,12 +2237,24 @@ body.user-world #voca .message-board strong {
 
 /* 選ぶカード（絵・文字・ことば） */
 body.user-world :is(.match-card, .letter-button, .phrase-button) {
-  border: 3px solid var(--hk-ink);
+  border: 3px solid #6991c7;
   border-radius: 20px;
-  background: #ffffff;
-  color: var(--hk-ink);
+  background: #1c355c;
+  color: #ffffff;
   font-family: var(--font-round);
   box-shadow: none;
+}
+
+body.user-world :is(.match-card, .letter-button, .phrase-button).is-correct {
+  border-color: #34d399;
+  background: #0b4f3a;
+  color: #ffffff;
+}
+
+body.user-world :is(.match-card, .letter-button, .phrase-button).is-wrong {
+  border-color: #ff8082;
+  background: #3a1f30;
+  color: #ffe4e6;
 }
 
 body.user-world .match-card {
@@ -2180,6 +2266,18 @@ body.user-world .match-picture {
   display: block;
   width: min(120px, 70%);
   height: auto;
+  overflow: visible;
+}
+
+/* 絵の白いふち（views/matching.js が art/artKit.js の withRim で敷く）。絵は白い札の上で描いた色の
+   ままなので、紺の札の上では、青い「まる」や「ほん」が札に沈む（2.3:1）。ふちで輪郭を札と分ける。
+   形を答える問い（しかく・さんかく・まる・ながしかく）の輪郭を変えないよう、ふちは細くする。 */
+body.user-world .match-card .art-rim {
+  display: inline;
+}
+
+body.user-world .match-card .art-rim * {
+  stroke-width: 4px;
 }
 
 body.user-world .match-card strong {
@@ -2203,10 +2301,10 @@ body.user-world .phrase-button {
 body.user-world .category-button {
   min-height: 52px;
   padding: 0 18px;
-  border: 3px solid var(--hk-ink);
+  border: 3px solid #5c82b8;
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--hk-ink);
+  background: #162b4c;
+  color: #f8fbff;
   font-family: var(--font-round);
   font-size: 1.1rem;
   font-weight: 800;
@@ -2215,7 +2313,7 @@ body.user-world .category-button {
 }
 
 body.user-world .category-button.is-active {
-  border-color: var(--hk-blue);
+  border-color: #7ce0ff;
   background: var(--hk-blue);
   color: #ffffff;
 }
@@ -2324,6 +2422,7 @@ body.user-world.user-activity-mode .tabbar {
   border: 3px solid #1a1a1a;
   border-radius: 999px;
   background: #ffffff;
+  color: #1a1a1a;
   font-family: var(--font-round);
   font-size: clamp(1.6rem, 4.6vw, 2.6rem);
   font-weight: 900;
@@ -2466,8 +2565,8 @@ body.user-world.user-activity-mode .tabbar {
 }
 
 .game-stage-content.module-coloring.is-light {
-  background: #fff6e0;
-  color: #1a1a1a;
+  background: #162b4a;
+  color: #f8fbff;
 }
 
 .coloring-stage {
@@ -2486,9 +2585,9 @@ body.user-world.user-activity-mode .tabbar {
   max-height: 58vh;
   aspect-ratio: 300 / 240;
   padding: 12px;
-  border: 3px solid #1a1a1a;
+  border: 3px solid #6991c7;
   border-radius: 24px;
-  background: #ffffff;
+  background: #223a5e;
   place-items: center;
 }
 
@@ -2562,8 +2661,8 @@ body.user-world.user-activity-mode .tabbar {
 }
 
 .module-coloring.is-light .cl-sky-star path {
-  fill: #ffffff;
-  stroke: #1a1a1a;
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.82);
 }
 
 .module-coloring .cl-sky-star.is-colored path {
@@ -2623,9 +2722,9 @@ body.user-world .hk-result .completion-result-summary {
   display: grid;
   width: clamp(76px, 12vw, 118px);
   aspect-ratio: 1;
-  border: 3px solid #1a1a1a;
+  border: 3px solid #5c82b8;
   border-radius: 22px;
-  background: #ffffff;
+  background: #1a3358;
   place-items: center;
 }
 
@@ -2638,15 +2737,37 @@ body.user-world .hk-result .completion-result-summary {
   width: 70%;
 }
 
+/* けっかに並べる「パン」の印と楽器にも、白いふちを付ける（games/results.js が敷く）。
+   枠の地が紺なので、青・紫の印と、ピアノの黒い本体は、色の面だけだと地に沈む。 */
+.hk-result-item:is(.is-burst, .is-instrument) .art-rim {
+  display: inline;
+}
+
+.hk-result-item.is-instrument .art-rim * {
+  stroke-width: 3px;
+}
+
+/* 木琴のばちの玉・ラッパの先・カスタネットの輪は絵の端に近い。ふちの分が、絵の枠（viewBox）で
+   まっすぐに切られないようにする。 */
+.hk-result-item.is-instrument svg {
+  overflow: visible;
+}
+
+/* 「パン」の印は自分の色のふち（太さ 2.4。絵の座標）を持つ。白いふちは、その外へ出す。 */
+.hk-result-item.is-burst .art-rim * {
+  stroke-width: 5.8px;
+  vector-effect: none;
+}
+
 /* ぬりえのけっか: できあがった絵を1枚、大きく。 */
 .hk-result-picture {
   display: grid;
   width: clamp(200px, 30vw, 300px);
   aspect-ratio: 300 / 240;
   padding: 8px;
-  border: 3px solid #1a1a1a;
+  border: 3px solid #5c82b8;
   border-radius: 22px;
-  background: #d9f3ff;
+  background: #16335c;
   place-items: center;
 }
 
@@ -2664,7 +2785,7 @@ body.user-world .hk-result .completion-result-summary {
 
 .hk-result-summary {
   margin: 0;
-  color: #3a3a3a;
+  color: #d6e4f7;
   font-size: clamp(1.1rem, 2.4vw, 1.4rem);
   font-weight: 600;
 }
@@ -2677,7 +2798,7 @@ body.user-world .hk-result .completion-result-summary {
 }
 
 .hk-star.is-off {
-  color: #d9d9d9;
+  color: #3b5275;
 }
 
 .hk-result-medal {
@@ -2715,7 +2836,7 @@ body.user-world .hk-result .completion-result-summary {
   min-height: 44px;
   padding: 10px 14px;
   border-radius: 10px;
-  color: #3a3a3a;
+  color: #c4d6ee;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
@@ -2746,13 +2867,14 @@ body.result-mode.user-world #resultHome {
 }
 
 body.result-mode.user-world #resultRetry {
-  border-color: var(--hk-blue);
+  border-color: #7ce0ff;
   background: var(--hk-blue);
   color: #ffffff;
 }
 
 body.result-mode.user-world #resultHome {
-  background: var(--hk-paper);
+  border-color: var(--hk-card-border);
+  background: var(--hk-card);
   color: var(--hk-ink);
 }
 
@@ -3421,7 +3543,7 @@ body.result-mode.user-world #resultHome::before {
 /* アームでつかむ: 明るい床（地）と、茶色の台（ホームのタイルと同じ色）。
    ガラスの箱の中（床・景品・狙いの輪・アーム）は、そくていの回と同じ。 */
 .game-stage-content.module-crane.is-practice:not(.has-world-art) {
-  background: linear-gradient(180deg, #f3e4d6 0%, #e9cfb6 100%);
+  background: linear-gradient(180deg, #102544 0%, #09172e 100%);
 }
 
 .module-crane.is-practice:not(.has-world-art) .crane-marquee,
@@ -3433,6 +3555,36 @@ body.result-mode.user-world #resultHome::before {
 
 .module-crane.is-practice:not(.has-world-art) .crane-marquee-title {
   color: #ffffff;
+}
+
+.module-crane.is-practice:not(.has-world-art) .crane-back {
+  background: #132d54;
+}
+
+.module-crane.is-practice:not(.has-world-art) .crane-floor {
+  background: linear-gradient(180deg, #0d2242 0%, #091830 100%);
+  border-color: #5c82b8;
+}
+
+.module-crane.is-practice:not(.has-world-art) .crane-ring {
+  border-color: #7ce0ff;
+  background: rgba(77, 196, 255, 0.24);
+}
+
+.module-crane.is-practice:not(.has-world-art) .crane-guide {
+  stroke: #7ce0ff;
+}
+
+.module-crane.is-practice:not(.has-world-art) .crane-status,
+.module-crane.is-practice:not(.has-world-art) .crane-score,
+.module-crane.is-practice:not(.has-world-art) .crane-tray {
+  background: #102648;
+  color: #ffffff;
+  border-color: #5c82b8;
+}
+
+.module-crane.is-practice:not(.has-world-art) .crane-tray-label {
+  color: #e6f0ff;
 }
 
 /* 高い音だけ: 紫と黄色の明るい台。音符と判定の丸はそのまま。 */

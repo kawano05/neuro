@@ -47,7 +47,7 @@ test("far off still hits the ball (there is no miss)", () => {
 test("with no limit on the perfect window, any swing while the ball is out is a home run", () => {
   // 押せば必ず当たる回（difficultyMode.js の resolveSureHit）。振りが数えられるのは、投げてから
   // 見送りになるまで（いちばん遅い球で -PITCH_MS.slow 〜 +PASS_GRACE_MS）。
-  for (let delta = -PITCH_MS.slow; delta <= PASS_GRACE_MS; delta += 13) {
+  for (let delta = -PITCH_MS.verySlow; delta <= PASS_GRACE_MS; delta += 29) {
     assert.equal(judgeSwing(delta, Number.POSITIVE_INFINITY), "homerun", `delta ${delta}`);
   }
   // ふだんの幅を渡せば、これまでどおり。

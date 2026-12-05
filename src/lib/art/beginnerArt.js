@@ -294,8 +294,9 @@ export function burstSvg(color, { className = "" } = {}) {
     face(paint("p-dim")) +
     face(paint("p-lit")) +
     "</g>" +
-    // つや（左上の先の近く）。
-    oval(24.4, 21.6, 2.4, 4.6, WHITE, ' opacity="0.7" transform="rotate(32 24.4 21.6)"');
+    // つや（左上の先の近く）。data-soft: 白いふち（artKit.js の withRim）は、つやを敷かない（星形のへこみの
+    // すぐ内側にあるので、敷くと、太らせた分がへこみから白いこぶになって はみ出す）。
+    oval(24.4, 21.6, 2.4, 4.6, WHITE, ' opacity="0.7" transform="rotate(32 24.4 21.6)" data-soft="1"');
   return `<svg${cls} viewBox="0 0 60 60" aria-hidden="true" focusable="false">${uniqueIds(body)}</svg>`;
 }
 
