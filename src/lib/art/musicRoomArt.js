@@ -14,7 +14,7 @@
 // =====================================================================
 
 import { CREAM, INK, INK_WARM, SKIN, TONE, WHITE } from "./palette.js";
-import { blush, eye, limbPath, linearGradient, paint, radialGradient, uniqueIds } from "./artKit.js";
+import { blush, eye, limbPath, linearGradient, paint, radialGradient, uniqueIds, withRim } from "./artKit.js";
 
 function svg(viewBox, body, className = "", attributes = "") {
   const cls = className ? ` class="${className}"` : "";
@@ -26,7 +26,8 @@ const fix = (value) => Number(value.toFixed(2));
 
 /** 床に落ちる影（たいこ と同じ色・濃さ）。 */
 function groundShadow(cx, rx, ry = 3.6, opacity = 0.75, cy = 90.6) {
-  return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${TONE.slate.tint}" opacity="${opacity}"/>`;
+  // data-soft: 白いふち（art/artKit.js の withRim）は、この影を敷かない（敷くと、影が白いこぶになる）。
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${TONE.slate.tint}" opacity="${opacity}" data-soft="1"/>`;
 }
 
 // 金管と鈴の色。走査の枠・いま鳴らせる枠の黄色と見分けるため、黄色い金ではなく、だいだいに寄せる
@@ -194,7 +195,8 @@ function xyloBar(tone, index) {
   const right = fix(x + w);
   return (
     // 枠に落ちる影 → 手前の厚み → 上の面 → 右の影の面 → 左の光 → とめ具2つ
-    `<rect x="${fix(x + 1.2)}" y="${fix(top + 1.8)}" width="${w}" height="${fix(h + 3.4)}" rx="2.8" fill="${WOOD.deep}" opacity="0.28"/>` +
+    // （影は data-soft。白いふちにしない。敷くと、板の右と下だけ ふちが太くなる）
+    `<rect x="${fix(x + 1.2)}" y="${fix(top + 1.8)}" width="${w}" height="${fix(h + 3.4)}" rx="2.8" fill="${WOOD.deep}" opacity="0.28" data-soft="1"/>` +
     `<rect x="${x}" y="${top}" width="${w}" height="${fix(h + 3.4)}" rx="2.8" fill="${tone.deep}"/>` +
     `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="2.8" fill="${tone.base}"/>` +
     `<path d="M${fix(right - 3.2)} ${top} H${fix(right - 2.8)} Q${right} ${top} ${right} ${fix(top + 2.8)} V${fix(bottom - 2.8)} Q${right} ${bottom} ${fix(right - 2.8)} ${bottom} H${fix(right - 3.2)} Z" fill="${tone.shade}"/>` +
@@ -234,8 +236,10 @@ const CASTANETS_ART =
   linearGradient("cs-blue", [0, 0, 1, 1], [[0, CAST_BOTTOM.light], [0.5, CAST_BOTTOM.base], [1, CAST_BOTTOM.shade]]) +
   `</defs>` +
   groundShadow(53, 35, 3.2, 0.75, 91.8) +
-  // 指を通すゴムの輪（左。円盤の後ろへ回る）
-  `<ellipse cx="14.6" cy="47.5" rx="9.4" ry="13.2" fill="none" stroke="${ELASTIC.deep}" stroke-width="3.6"/>` +
+  // 指を通すゴムの輪（左。円盤の後ろへ回る）。太さ 3.6 の輪を、線ではなく面（外のだ円から内のだ円を
+  // 抜いた形）で描く。線だと、白いふち（画面の上で決まった太さ）が、大きい札では線より細くなって下に
+  // 隠れ、濃い灰色の輪が紺の札に沈む。面なら、どの大きさでも輪の外と内に ふちが出る。
+  `<path fill-rule="evenodd" d="M3.4 47.5 a11.2 15 0 1 0 22.4 0 a11.2 15 0 1 0 -22.4 0 Z M7 47.5 a7.6 11.4 0 1 0 15.2 0 a7.6 11.4 0 1 0 -15.2 0 Z" fill="${ELASTIC.deep}"/>` +
   `<path d="M6.6 42.6 Q8.2 36.4 13.2 34.7" fill="none" stroke="${ELASTIC.light}" stroke-width="1" stroke-linecap="round"/>` +
   // 下の1枚（青）: 厚み → 上の面
   `<ellipse cx="53" cy="60.4" rx="33" ry="28" fill="${CAST_BOTTOM.deep}"/>` +
@@ -337,7 +341,7 @@ const INSTRUMENT_ART = {
   // 上と下に皮の折り返しの帯と鋲。上の皮は生成りで、白い札の上でも形が閉じるよう同じ色相の濃い縁を
   // 付ける。上に ばち を2本（たたく楽器だと分かるように）。
   taiko:
-    `<ellipse cx="50" cy="90.6" rx="31" ry="3.8" fill="${TONE.slate.tint}" opacity="0.75"/>` +
+    `<ellipse cx="50" cy="90.6" rx="31" ry="3.8" fill="${TONE.slate.tint}" opacity="0.75" data-soft="1"/>` +
     `<path d="M17 33 C 11 48, 11 66, 19 80 A 31 9 0 0 0 81 80 C 89 66, 89 48, 83 33 Z" fill="${DRUM.shade}"/>` +
     `<path d="M17 33 C 11 48, 11 66, 19 80 A 31 9 0 0 0 66 87.71 C 74 74, 76.5 52, 70.5 35 L 70.5 33 Z" fill="${DRUM.base}"/>` +
     `<path d="M23 46 C 19.6 55, 19.8 68, 23.4 81 L 31.6 83 C 27 70, 27 58, 30.6 48 Z" fill="${DRUM.light}"/>` +
@@ -363,10 +367,14 @@ const INSTRUMENT_ART = {
   trumpet: TRUMPET_ART,
 };
 
-/** 楽器の絵（viewBox 100×100）。知らない id は ピアノ。 */
-export function musicInstrumentSvg(id, className = "") {
+/**
+ * 楽器の絵（viewBox 100×100）。知らない id は ピアノ。
+ * rim: 白いふちを下に敷く（暗い地に置く絵。ピアノの黒い本体が地に沈まない。出す場面は CSS の .art-rim）。
+ */
+export function musicInstrumentSvg(id, className = "", { rim = false } = {}) {
   const known = Object.hasOwn(INSTRUMENT_ART, id) ? id : "piano";
-  return svg("0 0 100 100", INSTRUMENT_ART[known], `music-instrument-art is-${known}${className ? ` ${className}` : ""}`);
+  const art = svg("0 0 100 100", INSTRUMENT_ART[known], `music-instrument-art is-${known}${className ? ` ${className}` : ""}`);
+  return rim ? withRim(art) : art;
 }
 
 // --- 先生 ---------------------------------------------------------------------

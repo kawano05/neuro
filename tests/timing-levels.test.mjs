@@ -67,27 +67,46 @@ test("a new install starts on the current levels, and nothing moves on reload", 
 });
 
 test("each old level moves to the same level's new value, once", () => {
-  const cases = [
-    // [キー, 前の札の値, 新しい札の値]
+  const v1Cases = [
+    // [キー, 版1の値, 版3の値]
     ["slotCycleMs", 3200, 4800], // ふつう（前の既定。全部の端末に数で保存されている）
-    ["slotCycleMs", 4800, 7200], // ゆっくり
-    ["slotCycleMs", 7200, 9600], // とても ゆっくり
+    ["slotCycleMs", 4800, 12000], // ゆっくり
+    ["slotCycleMs", 7200, 24000], // とても ゆっくり
     ["slotCycleMs", 2800, 3200], // はやい
-    ["rhythmBpm", 40, 30], // ゆっくり
+    ["rhythmBpm", 40, 20], // ゆっくり
+    ["rhythmBpm", 30, 12], // とても ゆっくり
     ["rhythmBpm", 60, 50], // はやい
-    ["craneSweepMs", 3200, 4800], // ゆっくり
+    ["craneSweepMs", 3200, 9600], // ゆっくり
     ["craneSweepMs", 1700, 2200], // はやい
-    ["fishingLimitMs", 3000, 4500], // ながい
-    ["fishingLimitMs", 4000, 6000], // とても ながい（支援者の設定画面）
+    ["fishingLimitMs", 3000, 9000], // ながい
+    ["fishingLimitMs", 4000, 15000], // とても ながい（支援者の設定画面）
     ["fishingLimitMs", 1400, 2000], // みじかい
   ];
-  for (const [key, before, after] of cases) {
+  for (const [key, before, after] of v1Cases) {
     const once = reload(legacySave({ [key]: before }));
     assert.equal(once.settings[key], after, `${key} ${before} → ${after}`);
     assert.equal(once.settings.timingLevels, TIMING_LEVELS_VERSION, "移したら版を書く");
-    // 保存し直して読み直しても、2段目へは動かない（4800 → 7200 などへ続けて動かない）。
+    // 保存し直して読み直しても、2段目へは動かない。
     const twice = reload(reload(once));
     assert.equal(twice.settings[key], after, `${key} は1回だけ動く`);
+  }
+
+  // 版2（2026-11-25）で保存された設定も、版3の「想像以上にゆっくり」へ1回だけ移る。
+  const v2Cases = [
+    ["slotCycleMs", 7200, 12000],
+    ["slotCycleMs", 9600, 24000],
+    ["slotCycleMs", 4800, 4800],
+    ["rhythmBpm", 30, 20],
+    ["rhythmBpm", 20, 12],
+    ["craneSweepMs", 4800, 9600],
+    ["craneSweepMs", 7200, 18000],
+    ["fishingLimitMs", 4500, 9000],
+    ["fishingLimitMs", 6000, 15000],
+  ];
+  for (const [key, before, after] of v2Cases) {
+    const once = reload(legacySave({ timingLevels: 2, [key]: before }));
+    assert.equal(once.settings[key], after, `v2 ${key} ${before} → ${after}`);
+    assert.equal(reload(once).settings[key], after, `v2 ${key} は1回だけ動く`);
   }
 });
 
@@ -146,19 +165,23 @@ test("every new value is a choice on screen and survives sanitize", () => {
 });
 
 test("every level is one step slower than before, and the slowest end got slower", () => {
-  // えあわせ（1周の時間）とアーム（端から端の時間）は長いほど遅い。
-  assert.deepEqual(inGameValues("slot-l1", "slotCycleMs"), [9600, 7200, 4800, 3200]);
-  assert.deepEqual(inGameValues("crane", "craneSweepMs"), [7200, 4800, null, 2200]);
+  // えあわせ（1周の時間）とアーム（端から端の時間）は長いほど遅い（「想像以上にゆっくり」対応）。
+  assert.deepEqual(inGameValues("slot-l1", "slotCycleMs"), [24000, 12000, 4800, 3200]);
+  assert.ok(SETTING_DEFINITIONS.slotCycleMs.max >= 30000, "リールの目盛りは30秒まで遅くできる");
+  assert.deepEqual(inGameValues("crane", "craneSweepMs"), [18000, 9600, null, 2200]);
   assert.equal(cranePresets.sweepMs, 3200);
-  assert.ok(SETTING_DEFINITIONS.craneSweepMs.max >= 10000, "アームの目盛りは前の上限（6秒）より遅くできる");
+  assert.ok(SETTING_DEFINITIONS.craneSweepMs.max >= 24000, "アームの目盛りは24秒まで遅くできる");
   // 音あそびのテンポは少ないほど遅い。
-  assert.deepEqual(inGameValues("gonogo", "rhythmBpm"), [30, null, 50]);
+  assert.deepEqual(inGameValues("gonogo", "rhythmBpm"), [12, 20, null, 50]);
   assert.equal(rhythmPresets.gonogo.bpm, 40);
   // さかなつり（アタリが続く長さ）は長いほど ゆっくり押せる。
-  assert.deepEqual(inGameValues("fishing", "fishingLimitMs"), [4500, null, 2000]);
+  assert.deepEqual(inGameValues("fishing", "fishingLimitMs"), [15000, 9000, null, 2000]);
   assert.equal(fishingPresets.fishing.limitMs, 3000);
-  // やきゅう（ボールが届くまで）は長いほど遅い。保存は札の名前なので、数だけ変えた。
-  assert.deepEqual(PITCH_MS, { slow: 3000, normal: 2300, fast: 1750 });
+  // 音楽室の枠の速さもゲーム内から ゆっくり／とてもゆっくり に変えられる。
+  assert.deepEqual(inGameValues("music-free", "scanInterval"), [6400, 3600, 1600, 1000]);
+  assert.ok(SETTING_DEFINITIONS.scanInterval.max >= 8000, "枠が動く速さは8秒まで遅くできる");
+  // やきゅう（ボールが届くまで）は長いほど遅い。とてもゆっくり（10秒）・ゆっくり（6秒）を用意。
+  assert.deepEqual(PITCH_MS, { verySlow: 10000, slow: 6000, normal: 2300, fast: 1750 });
 });
 
 test("measured runs keep the old values, whatever the new levels say", () => {

@@ -256,7 +256,7 @@ const BASEBALL_SCENE =
     .map((x) => plane(`M${x} -400 L${x + 54} -400 L${x - 66} 600 L${x - 120} 600 Z`, WHITE, ' opacity="0.22"'))
     .join("") +
   // 枠が絵より縦に長いときだけ見える空（フェンスの上）。ふだんは絵の外。
-  band(-400, 400, TONE.sky.tint) +
+  band(-400, 400, TONE.navy.base) +
   // 外野のフェンス。上の縁に光、下の芝に影。
   band(0, 27, paint("bs-wall")) +
   band(2.6, 2, TONE.turf.light, ' opacity="0.55"') +
@@ -326,7 +326,7 @@ const HIGH_SCENE =
     );
   }).join("") +
   // いちばん高い棒の上に、上向きの矢印
-  line("M263 34.6 V15 M253.6 24 L263 13.6 L272.4 24", TONE.purple.base, 6.4) +
+  line("M263 34.6 V15 M253.6 24 L263 13.6 L272.4 24", TONE.purple.light, 6.4) +
   line("M261.3 33 V18.6", WHITE, 1.4, ' opacity="0.4"') +
   at(309, 104, HIGH_NOTE);
 
@@ -338,7 +338,7 @@ const ARM_DEFS = [
   linearGradient("ar-light", [0, 0, 1, 1], [[0, WHITE, 0.3], [0.42, WHITE, 0], [0.58, TONE.red.base, 0], [1, TONE.red.base, 0.34]]),
   linearGradient("ar-foot", [0, 0, 0, 1], [[0, TONE.red.light], [0.3, TONE.red.light], [1, TONE.red.base]]),
   linearGradient("ar-bezel", [0, 0, 1, 1], [[0, TONE.red.shade], [0.55, TONE.red.base], [1, TONE.red.light]]),
-  linearGradient("ar-inside", [0, 0, 0, 1], [[0, CREAM.shade], [0.16, CREAM.light], [1, CREAM.tint]]),
+  linearGradient("ar-inside", [0, 0, 0, 1], [[0, TONE.navy.deep], [0.22, TONE.navy.shade], [1, TONE.navy.base]]),
   linearGradient("ar-blue", [0, 0, 0, 1], [[0, TONE.blue.light], [0.5, TONE.blue.base], [1, TONE.blue.shade]]),
   radialGradient("ar-hub", [0.36, 0.3, 0.8], [[0, TONE.blue.light], [0.55, TONE.blue.base], [1, TONE.blue.shade]]),
   linearGradient("ar-finger", [156, 0, 204, 0], [[0, TONE.snow.tint], [0.5, TONE.snow.base], [1, TONE.snow.shade]], { user: true }),
@@ -361,8 +361,8 @@ const ARM_SCENE =
   // 窓（一段くぼんでいる）と、中の床
   box(105, 37, 150, 116, 11, paint("ar-bezel")) +
   box(108, 40, 144, 110, 8, paint("ar-inside")) +
-  plane("M108 131 H252 V142 A8 8 0 0 1 244 150 H116 A8 8 0 0 1 108 142 Z", CREAM.base) +
-  line("M108.6 131 H251.4", CREAM.shade, 1.2, ' opacity="0.7"') +
+  plane("M108 131 H252 V142 A8 8 0 0 1 244 150 H116 A8 8 0 0 1 108 142 Z", TONE.navy.shade) +
+  line("M108.6 131 H251.4", TONE.sky.light, 1.2, ' opacity="0.55"') +
   // レールと、アームを吊る台
   box(108, 49.4, 144, 5.6, 2.8, TONE.slate.tint) +
   line("M110 50.6 H250", WHITE, 1.2, ' opacity="0.8"') +
@@ -611,7 +611,7 @@ const APPLE = "M116 77.4 C106 69, 87 73, 87 97 C87 116, 100 128, 109.6 128 C112.
 
 const MATCH_SCENE =
   `<defs>${MATCH_DEFS}</defs>` +
-  ground(TONE.gold.tint, 0.7) +
+  ground(TONE.brown.deep, 0.34) +
   `<g transform="rotate(-8 116 92)">${whiteCard(70, 36, 92, 112, 14)}</g>` +
   // りんご（へたのくぼみ・へた・葉・左上の照り）
   plane(APPLE, paint("lm-apple")) +
@@ -636,7 +636,7 @@ const VOCA_DEFS = [
 
 const VOCA_SCENE =
   `<defs>${VOCA_DEFS}</defs>` +
-  ground(TONE.sky.tint, 0.6) +
+  ground(TONE.navy.base, 0.48) +
   whitePath("M60 40 H170 A16 16 0 0 1 186 56 V104 A16 16 0 0 1 170 120 H96 L74 142 L78 120 H60 A16 16 0 0 1 44 104 V56 A16 16 0 0 1 60 40 Z") +
   `<circle cx="115" cy="80" r="24" fill="none" stroke="${paint("lv-yes")}" stroke-width="9.4"></circle>` +
   line("M96.2 71.4 A20.6 20.6 0 0 1 109.6 60.2", WHITE, 2, ' opacity="0.45"') +
@@ -648,7 +648,7 @@ const VOCA_SCENE =
 
 const LETTERS_SCENE =
   `<defs>${CARD_FACE}</defs>` +
-  ground(TONE.purple.tint, 0.6) +
+  ground(TONE.purple.deep, 0.36) +
   `<g transform="rotate(-6 126 88)">${whiteCard(78, 34, 96, 108, 14)}</g>` +
   `<text x="126" y="112" text-anchor="middle" font-size="68" font-weight="800" fill="${TONE.purple.shade}" transform="rotate(-6 126 88)">あ</text>` +
   `<g transform="rotate(6 234 88)">${whiteCard(186, 34, 96, 108, 14)}</g>` +

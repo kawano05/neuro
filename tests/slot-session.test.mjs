@@ -28,16 +28,24 @@ function test(name, fn) {
   }
 }
 
-function makeSession({ gameId = "slot-l2", rounds = 2, finished = true, aborted = false } = {}) {
+function makeSession({
+  gameId = "slot-l2",
+  rounds = 2,
+  finished = true,
+  aborted = false,
+  cycleMs = 3200,
+  toleranceMs = 220,
+  difficultyMode = "measure",
+  // ねらいの時刻から、どれだけずらして押すか。
+  offsetMs = 0,
+} = {}) {
   const reelCount = gameId === "slot-l2" ? 3 : 1;
-  const cycleMs = 3200;
-  const toleranceMs = 220;
   const seed = "slot-measure-01";
   const plan = createSeededSlotPlan({ seed, rounds, reelCount });
   const trials = [];
 
   plan.forEach((round, roundIndex) => {
-    const reelStartMs = roundIndex * 20_000;
+    const reelStartMs = roundIndex * Math.max(20_000, cycleMs * 3);
     round.reels.forEach((reel, reelIndex) => {
       const activeStartMs = reelStartMs + reelIndex * 1100;
       let targetPassMs = nearestTargetPassMs({
@@ -50,7 +58,7 @@ function makeSession({ gameId = "slot-l2", rounds = 2, finished = true, aborted 
       });
       while (targetPassMs < activeStartMs) targetPassMs += cycleMs;
       const result = judgeSlotStop({
-        inputMs: targetPassMs,
+        inputMs: targetPassMs + offsetMs,
         reelStartMs,
         activeStartMs,
         cycleMs,
@@ -69,7 +77,7 @@ function makeSession({ gameId = "slot-l2", rounds = 2, finished = true, aborted 
         initialPhase: reel.initialPhase,
         reelStartMs,
         activeStartMs,
-        inputMs: targetPassMs,
+        inputMs: targetPassMs + offsetMs,
         timeoutAtMs: null,
         targetPassMs: result.targetPassMs,
         signedErrorMs: result.signedErrorMs,
@@ -86,7 +94,7 @@ function makeSession({ gameId = "slot-l2", rounds = 2, finished = true, aborted 
   });
 
   const config = {
-    difficultyMode: "measure",
+    difficultyMode,
     reelCount,
     symbolCount: 6,
     cycleMs,
@@ -240,6 +248,32 @@ test("slot art version survives config -> reload -> slot CSV and ledger without 
   const invalid = makeSession();
   invalid.config.artVersion = "two";
   assert.equal(sanitizeSlotSession(invalid).config.artVersion, null);
+});
+
+test("a slow practice turn keeps its widened window through the sanitizer", () => {
+  // れんしゅうの回は、1周がふつう（4.8秒）より遅い分だけ、当たりの幅を同じ割合で広げる
+  // （difficultyMode.js の resolveSlotDifficulty。1周 24秒・広さ 0.22秒なら ±1100ms）。
+  // 読み直しで 1周や幅を削ると、広い幅で当たった行が検算に通らず、回ごと「中断・試行 0」になる。
+  // 2組目は、設定で作れるいちばん広い組（1周 30秒・広さ 0.6秒 → 上限の 1周÷12 = ±2500ms）。
+  // 上限を少しだけ狭める変更（1周を 24秒まで、幅を 1周÷18 まで）も、ここで落ちる。
+  const turns = [
+    { cycleMs: 24_000, toleranceMs: 1100, offsetMs: 900 },
+    { cycleMs: 30_000, toleranceMs: 2500, offsetMs: 2400 },
+  ];
+  for (const gameId of ["slot-l1", "slot-l2"]) {
+    for (const { cycleMs, toleranceMs, offsetMs } of turns) {
+      const name = `${gameId} 1周 ${cycleMs}ms`;
+      const source = makeSession({ gameId, cycleMs, toleranceMs, difficultyMode: "practice", offsetMs });
+      assert.ok(source.trials.every((trial) => trial.judgment === "hit" && trial.absoluteErrorMs === offsetMs), `${name}: ふつうの幅（±220ms）の外で当たっている`);
+      const restored = sanitizeSlotSession(JSON.parse(JSON.stringify(source)));
+      assert.equal(restored.config.cycleMs, cycleMs, `${name}: 1周`);
+      assert.equal(restored.config.toleranceMs, toleranceMs, `${name}: 当たりの幅`);
+      assert.equal(restored.finished, true, `${name}: 完走のまま`);
+      assert.equal(restored.aborted, false, `${name}: 中断にしない`);
+      assert.equal(restored.trials.length, source.trials.length, `${name}: 試行を捨てない`);
+      assert.equal(restored.summary.hits, source.trials.length, `${name}: 当たりの数`);
+    }
+  }
 });
 
 test("artVersion preserves positive integers without clamping or rounding", () => {

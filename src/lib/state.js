@@ -93,7 +93,7 @@ export const PLAY_BACKGROUNDS_BY_GAME = {
 };
 export const PLAY_CHEERS = new Set(["both", "applause", "laugh", "none"]);
 /** ボールを打つ遊びの、ボールの速さ（games/baseball.js の PITCH_MS）。 */
-export const PLAY_SPEEDS = new Set(["slow", "normal", "fast"]);
+export const PLAY_SPEEDS = new Set(["verySlow", "slow", "normal", "fast"]);
 /**
  * 遊びごとに選べる音（並びは設定の画面に出す順）。「生きものの声」は生きものの
  * 絵が出る遊びだけ、「カキーン」はボールを打つ遊びだけ。
@@ -486,7 +486,7 @@ function sanitizeEvaluationResult(result) {
     timingLate: numberInRange(result.timingLate, 0, 0, MAX_COUNTER_VALUE, true),
     timingErrors: numberInRange(result.timingErrors, 0, 0, MAX_COUNTER_VALUE, true),
     assists: numberInRange(result.assists, 0, 0, MAX_COUNTER_VALUE, true),
-    scanIntervalMs: numberInRange(result.scanIntervalMs, defaultState.settings.scanInterval, 800, 3200, true),
+    scanIntervalMs: numberInRange(result.scanIntervalMs, defaultState.settings.scanInterval, 800, 8000, true),
     inputsPerMinute: numberInRange(result.inputsPerMinute, 0, 0, MAX_COUNTER_VALUE),
     averageTargetDistance:
       result.averageTargetDistance === ""
@@ -705,7 +705,7 @@ function sanitizeRhythmSession(session, taskType) {
       : "lane";
   const sanitizedConfig = {
     mode: enumOr(config.mode, RHYTHM_MODES, "cued"),
-    bpm: numberInRange(config.bpm, 40, 20, 240, true),
+    bpm: numberInRange(config.bpm, 40, 10, 240, true),
     countInBeats: numberInRange(config.countInBeats, 3, 1, 16, true),
     targetBeats: numberInRange(config.targetBeats, 10, 1, 200, true),
     judgmentWindowMs: numberInRange(config.judgmentWindowMs, 600, 200, 1500, true),
@@ -948,7 +948,7 @@ function sanitizeScanSession(session) {
   // 押せば必ず当たる回か（difficultyMode.js の resolveSureHit）。持たない古い記録は false。
   const sureHit = config.sureHit === true;
   const sanitizedConfig = {
-    sweepMs: numberInRange(config.sweepMs, 2400, 400, 10_000, true),
+    sweepMs: numberInRange(config.sweepMs, 2400, 400, 24_000, true),
     toleranceR: numberInRange(config.toleranceR, 12, 1, sureHit ? MAX_SURE_HIT_SCAN_TOLERANCE_R : 50),
     sureHit,
     targetTrials: numberInRange(config.targetTrials, 5, 1, 100, true),
@@ -1113,7 +1113,7 @@ function sanitizeReactionSession(session) {
   if (!isRecord(session) || !RT_GAME_IDS.has(session.gameId)) return null;
   const config = isRecord(session.config) ? session.config : {};
   const targetTrials = numberInRange(config.targetTrials, 8, 1, 200, true);
-  const limitMs = numberInRange(config.limitMs, 2000, 100, 10_000, true);
+  const limitMs = numberInRange(config.limitMs, 2000, 100, 20_000, true);
   const sanitizedConfig = {
     foreperiodMinMs: numberInRange(config.foreperiodMinMs, 1500, 100, 60_000, true),
     foreperiodMaxMs: numberInRange(config.foreperiodMaxMs, 5000, 100, 60_000, true),
@@ -1364,7 +1364,7 @@ export function sanitizeState(candidate) {
         settings.scanInterval,
         fallback.settings.scanInterval,
         800,
-        3200,
+        8000,
         true
       ),
       // Switch Controlへ委譲しているあいだは、自前走査との同時ONを
@@ -1407,14 +1407,14 @@ export function sanitizeState(candidate) {
         true
       ),
       sureHit: booleanOr(settings.sureHit, fallback.settings.sureHit),
-      rhythmBpm: nullableNumberInRange(settings.rhythmBpm, null, 20, 240, true),
+      rhythmBpm: nullableNumberInRange(settings.rhythmBpm, null, 10, 240, true),
       countInBeats: nullableNumberInRange(settings.countInBeats, null, 1, 16, true),
       targetBeats: nullableNumberInRange(settings.targetBeats, null, 1, 200, true),
       slotCycleMs: numberInRange(
         settings.slotCycleMs,
         fallback.settings.slotCycleMs,
         2800,
-        12000,
+        30000,
         true
       ),
       slotToleranceMs: numberInRange(
@@ -1429,9 +1429,9 @@ export function sanitizeState(candidate) {
       // 範囲は sanitizeScanSession が config に許す幅（sweepMs 400〜10000 /
       // toleranceR 1〜50）の内側に収める。ここを外すと、設定どおりに遊んだ
       // セッションが保存時に別の値へ丸められて記録と食い違う。
-      craneSweepMs: nullableNumberInRange(settings.craneSweepMs, null, 800, 10000, true),
+      craneSweepMs: nullableNumberInRange(settings.craneSweepMs, null, 800, 24000, true),
       craneToleranceR: nullableNumberInRange(settings.craneToleranceR, null, 4, 40, true),
-      fishingLimitMs: nullableNumberInRange(settings.fishingLimitMs, null, 800, 6000, true),
+      fishingLimitMs: nullableNumberInRange(settings.fishingLimitMs, null, 800, 15000, true),
       craneTargetTrials: nullableNumberInRange(settings.craneTargetTrials, null, 3, 15, true),
       visualGuidance: booleanOr(settings.visualGuidance, fallback.settings.visualGuidance),
       difficultyMode: enumOr(

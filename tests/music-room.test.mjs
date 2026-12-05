@@ -64,7 +64,7 @@ test("the frame starts across from the named instrument, so the child waits for 
 test("the frame moves at the supporter's highlight speed, within the saved range", () => {
   assert.equal(musicCursorIntervalMs({ scanInterval: 2000 }), 2000);
   assert.equal(musicCursorIntervalMs({ scanInterval: 100 }), 800);
-  assert.equal(musicCursorIntervalMs({ scanInterval: 99999 }), 3200);
+  assert.equal(musicCursorIntervalMs({ scanInterval: 99999 }), 8000);
   assert.equal(musicCursorIntervalMs({ scanInterval: "fast" }), 1600);
   assert.equal(musicCursorIntervalMs({}), 1600);
 });

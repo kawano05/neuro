@@ -1,7 +1,7 @@
 <script>
   // 1つのまとまりの項目を描く。名前・入力型は settingsFields.js、値の読み書きは settings.js。
   // ネイティブ入力と明示的なラベルで、タップ・キーボード・読み上げに同じ操作を渡す。
-  // aria-describedby と「変えられない理由」は、いまの設定で変わるので settings.js が書く。
+  // aria-describedby・「変えられない理由」・実際に使う値の文は、いまの設定で変わるので settings.js が書く。
   // 言葉は支援者の画面の言語（supporterText.js）。言語を変えると、その場で描き直す。
   import { describedByIds } from "../settingsFields.js";
   import { say, supporterLanguage } from "../supporterText.js";
@@ -41,6 +41,10 @@
         {#if field.description}
           <small class="setting-option-description" id={`${field.id}Description`} aria-live="polite"></small>
         {/if}
+      {/if}
+      {#if field.used}
+        <!-- つまみの値と、いまの設定で実際に使う値が違うあいだだけ出す（settingsFields.js の usedValueNote）。 -->
+        <small class="setting-used" id={`${field.id}Used`} hidden></small>
       {/if}
       <!-- いま変えられない理由（settingsFields.js の unavailableReason）。行の中に字で出す。 -->
       <small class="setting-reason" id={`${field.id}Reason`} hidden></small>

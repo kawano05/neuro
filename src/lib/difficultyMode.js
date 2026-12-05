@@ -261,6 +261,14 @@ export function resolveSlotDifficulty(gameId, settings, preset, practiceSeed) {
     ? protocolValues.rounds
     : settings?.[roundsKey] ?? preset.rounds;
   const maximumUnambiguousTolerance = cycleMs / (preset.symbolCount * 2);
+  // れんしゅうの回は、「合った」にする広さを速さに合わせて広げる。設定の広さ（ミリ秒）は、ふつうの速さ
+  // （preset.cycleMs）での広さ。ミリ秒のまま使うと、1周を遅くするほど、絵1つぶんに対する広さが狭く
+  // なる（1周 24 秒では ふつうの 1/5 で、枠の真ん中あたりに止めても外れになる）。ふつうより遅いとき
+  // だけ、1周の長さに比例させる（ボールを打つ遊びの pitchScale と同じ考え方）。ふつうより速いときは、
+  // 設定のミリ秒のまま。そくていの回は protocol の値のまま（広げない）。記録の config.toleranceMs には、
+  // 広げたあとの値が残る（games/slotState.js の sanitize の上限は、下の「取り違えない上限」と同じ式）。
+  const slowScale = measuring ? 1 : Math.max(1, cycleMs / preset.cycleMs);
+  const scaledToleranceMs = Math.round(requestedToleranceMs * slowScale);
   // 押せば必ず当たる回: 「合った」にする広さを1周ぶんにする。目標の絵は1周に1回 通るので、
   // どこで押しても、いちばん近い通過から1周より離れない（最初の通過の前に押しても同じ）。
   // となりの絵と取り違えない上限は、この回だけ外す（games/slotJudge.js の wideTolerance）。
@@ -268,7 +276,7 @@ export function resolveSlotDifficulty(gameId, settings, preset, practiceSeed) {
   return {
     ...preset,
     cycleMs,
-    toleranceMs: sureHit ? cycleMs : Math.min(requestedToleranceMs, maximumUnambiguousTolerance),
+    toleranceMs: sureHit ? cycleMs : Math.min(scaledToleranceMs, maximumUnambiguousTolerance),
     rounds,
     seed: measuring ? protocolValues.seed : practiceSeed,
     sureHit,

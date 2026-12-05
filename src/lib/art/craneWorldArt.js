@@ -46,9 +46,11 @@ import { blush, eye, limbPath, linearGradient, paint, radialGradient } from "./a
  *   3 … 景品3つ・アーム・部屋・マットを、黒い輪郭線を使わない描き方へ描き直した（2026-11-28。
  *       art/artKit.js）。景品とアームの viewBox・足元の余白・つかむ点・見かけの大きさは 2 と同じ。
  *       判定・時刻は 1 と同じ。
+ *   4 … 弱視配慮（東京都UDガイドライン視覚情報版: 白っぽい背景の解消と白いウサギの明度差確保）のため、
+ *       床のマットと箱の中の壁を落ち着いた濃紺系へ変更（2026-12-04）。判定・時刻は 1 と同じ。
  *   記録するのは見せた絵の版: そくていの回は、いつでも 1（src/lib/artVersion.js）。
  */
-export const CRANE_ART_VERSION = 3;
+export const CRANE_ART_VERSION = 4;
 
 const n = (value) => Number(value.toFixed(2));
 
@@ -424,7 +426,7 @@ export function craneMatHtml() {
     }
   }
   const outline = `M${at(0, 0)} L${at(100, 0)} L${at(100, 100)} L${at(0, 100)} Z`;
-  return `<svg class="crane-mat" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${outline}" fill="${TONE.snow.shade}"/><path d="${outline}" fill="${TONE.mint.tint}" opacity="0.45"/><path d="${light}" fill="${WHITE}" opacity="0.3"/><path d="${outline}" fill="none" stroke="${TONE.slate.light}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<svg class="crane-mat" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${outline}" fill="${TONE.navy.shade}"/><path d="${light}" fill="${TONE.navy.base}" opacity="0.68"/><path d="${outline}" fill="none" stroke="${TONE.sky.light}" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.55" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
 // --- 台の外の落ち着いた地 -----------------------------------------------

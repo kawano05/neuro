@@ -10,8 +10,8 @@
 
 .game-stage-content.module-music {
   padding: 80px 20px 24px;
-  background: #fff4e6;
-  color: #1a1a1a;
+  background: #10223d;
+  color: #f8fbff;
 }
 
 .music-room {
@@ -33,7 +33,7 @@
   inset: -80px -20px -24px;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.3;
+  opacity: 0.16;
 }
 
 .music-room-backdrop svg {
@@ -55,9 +55,10 @@
 
 .music-word {
   padding: 10px 20px;
-  border: 3px solid #c9a66e;
+  border: 3px solid #d9a45b;
   border-radius: 18px;
-  background: #ffffff;
+  background: #1a3358;
+  color: #ffffff;
   font-size: clamp(22px, 3.4vmin, 34px);
   font-weight: 800;
 }
@@ -83,9 +84,10 @@
   align-items: center;
   gap: 12px;
   padding: 10px 20px 10px 12px;
-  border: 4px solid #c9a66e;
+  border: 4px solid #d9a45b;
   border-radius: 24px;
-  background: #ffffff;
+  background: #1a3358;
+  color: #ffffff;
 }
 
 .music-bubble::before {
@@ -95,9 +97,9 @@
   top: 50%;
   width: 22px;
   height: 22px;
-  border-left: 4px solid #c9a66e;
-  border-bottom: 4px solid #c9a66e;
-  background: #ffffff;
+  border-left: 4px solid #d9a45b;
+  border-bottom: 4px solid #d9a45b;
+  background: #1a3358;
   transform: translateY(-50%) rotate(45deg);
 }
 
@@ -113,8 +115,9 @@
 
 .music-bubble.is-correct,
 .music-bubble.is-correct::before {
-  border-color: #03af7a;
-  background: #e6f8f1;
+  border-color: #34d399;
+  background: #0b4f3a;
+  color: #ffffff;
 }
 
 /* ちがう楽器で押したとき: 吹き出しが小さくゆれる（責める動きにしない。1回だけ）。 */
@@ -162,10 +165,11 @@
   align-items: center;
   justify-items: center;
   padding: 10px 8px 8px;
-  border: 4px solid #c9a66e;
+  border: 4px solid #6991c7;
   border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 0 6px 0 rgba(150, 96, 44, 0.26);
+  background: #1c355c;
+  color: #ffffff;
+  box-shadow: 0 6px 0 rgba(5, 14, 28, 0.55);
 }
 
 .music-instrument-frame {
@@ -173,6 +177,21 @@
   height: 100%;
   max-height: 150px;
   aspect-ratio: 1;
+}
+
+/* 楽器の白いふち（art/musicRoomArt.js の musicInstrumentSvg が rim: true で敷く）。札も吹き出しも紺なので、
+   ピアノの黒い本体と、カスタネットの青い1枚は、色の面だけだと地に沈む（1.0〜2.3:1）。 */
+.music-instrument-frame .art-rim,
+.music-bubble-art .art-rim {
+  display: inline;
+}
+
+.music-instrument-frame .art-rim * {
+  stroke-width: 4px;
+}
+
+.music-bubble-art .art-rim * {
+  stroke-width: 3px;
 }
 
 .music-instrument-name {
@@ -206,8 +225,8 @@
 
 /* せんせいと: 言われた楽器を鳴らせたら、緑で知らせる。 */
 .music-room.is-teacher .music-instrument.is-target.is-playing {
-  border-color: #03af7a;
-  background: #e6f8f1;
+  border-color: #34d399;
+  background: #0b4f3a;
 }
 
 /* 横長で低い画面: 上の段を小さく、棚は横いっぱいに。 */

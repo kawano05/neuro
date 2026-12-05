@@ -26,18 +26,22 @@
 //   measured … そくていの回は MEASUREMENT_PROTOCOL の値に固定される
 //   protocol … そくていの回に実際に使われる値（画面に「そくていでは …」と添える）
 //   inGame   … 遊びの中の「この遊びの設定」でも変えられる遊び（gameId）
+//   used     … つまみの値と違うあいだ行に添える、実際に使う値。value(settings) が値、note {ja, en} が文、
+//               capNote {ja, en} は上限で押さえて つまみより小さくなるときの文（settingsFields.js の usedValueNote）
 // =====================================================================
 
 import { ATMOSPHERES } from "./atmosphere.js";
 import { cranePresets, fishingPresets, rhythmPresets, slotPresets } from "./content.js";
-import { MEASUREMENT_PROTOCOL, SURE_HIT_GAMES, resolveDifficultyMode } from "./difficultyMode.js";
+import { MEASUREMENT_PROTOCOL, SURE_HIT_GAMES, resolveDifficultyMode, resolveSlotDifficulty } from "./difficultyMode.js";
 import { resolveTextMode, translate } from "./i18n.js";
 import { LANGUAGES, localNumber } from "./locales/index.js";
 import { say } from "./supporterText.js";
 
 /** 値を文にする形。画面の数字と、スライダーの読み上げ（aria-valuetext）で同じものを使う。 */
 const FORMATS = Object.freeze({
-  seconds: (ms, lang) => say({ ja: "{n}秒", en: "{n} s" }, lang, { n: localNumber(Number((ms / 1000).toFixed(2)), lang) }),
+  // 100分の1秒へ四捨五入する。toFixed(2) は 0.235 を 0.23、0.255 を 0.26 と、5ms の端数で上がったり
+  // 下がったりする（つまみの値は 10ms 刻みなので同じ結果。実際に使う広さには 5ms の端数がある）。
+  seconds: (ms, lang) => say({ ja: "{n}秒", en: "{n} s" }, lang, { n: localNumber(Math.round(ms / 10) / 100, lang) }),
   percent: (ratio) => `${Math.round(ratio * 100)}%`,
   times: (count, lang) => say({ ja: "{n}回", en: "{n} {n:time|times}" }, lang, { n: count }),
   perMinute: (count, lang) => say({ ja: "1分に{n}回", en: "{n} per minute" }, lang, { n: count }),
@@ -114,9 +118,10 @@ export const SETTING_DEFINITIONS = Object.freeze({
     label: { ja: "枠が動く速さ", en: "Highlight speed" },
     hint: { ja: "次の遊びへ枠が移るまでの時間です。", en: "Time before the highlight moves to the next item." },
     min: 800,
-    max: 3200,
+    max: 8000,
     step: 100,
     format: "seconds",
+    inGame: ["music-free", "music-teacher"],
   },
   largeText: {
     type: "checkbox",
@@ -221,8 +226,8 @@ export const SETTING_DEFINITIONS = Object.freeze({
     min: 2800,
     // 2026-10-21 に 6000 から広げた（施設の試用で「もっと遅くできる設定が欲しい」）。
     // 2026-11-25 に 9600 から広げた（タイミングの遊びを一段階遅く。src/lib/timingLevels.js）。
-    // 記録の sanitize（games/slotState.js）が受け取るのも 12000 まで。
-    max: 12000,
+    // 2026-12-04 に 12000 から広げた。記録の sanitize（games/slotState.js）が受け取るのも 30000 まで。
+    max: 30000,
     step: 100,
     format: "seconds",
     preset: slotPresets["slot-l1"].cycleMs,
@@ -234,13 +239,14 @@ export const SETTING_DEFINITIONS = Object.freeze({
     type: "range",
     label: { ja: "「合った」にする広さ", en: "Match window" },
     hint: {
-      ja: "目標の前後の広さ。広いほどやさしくなります。",
-      en: "How far before and after the target still counts. Wider is easier.",
+      ja: "目標の前後の広さ（ふつうの速さのとき）。ゆっくりにすると、同じ割合で広がります。広いほどやさしくなります。",
+      en: "How far before and after the target still counts, at normal speed. Slower spins widen it in proportion. Wider is easier.",
     },
     min: 60,
-    // 2026-10-21 に 220 から広げた（「幅がさらに広くなる設定が欲しい」）。実際の広さは、
-    // となりの絵と取り違えない上限（1周の 1/12。difficultyMode.js の resolveSlotDifficulty）
-    // で頭を押さえる。ふつうの速さ（3.2秒）なら 266ms まで、ゆっくりにすると広がる。
+    // 2026-10-21 に 220 から広げた（「幅がさらに広くなる設定が欲しい」）。ここの値は、ふつうの速さ
+    // （1周 4.8秒）での広さ。れんしゅうの回では、ふつうより遅くした分だけ同じ割合で広げて使う
+    // （1周 24秒なら 5倍。difficultyMode.js の resolveSlotDifficulty）。そのうえで、となりの絵と
+    // 取り違えない上限（1周の 1/12）で頭を押さえる。
     max: 600,
     step: 10,
     format: "seconds",
@@ -248,6 +254,18 @@ export const SETTING_DEFINITIONS = Object.freeze({
     measured: true,
     protocol: PROTOCOL.slot["slot-l1"].toleranceMs,
     inGame: ["slot-l1", "slot-l2"],
+    // れんしゅうの回で実際に使う広さ（速さに合わせて広げ、となりの絵と取り違えない上限で押さえたあと。
+    // 「ひとつ止める」も「3つ止める」も同じ値）。つまみの値と違うあいだ、設定の行に添える
+    // （settingsFields.js の usedValueNote）。つまみの数字だけだと、評価ログの「合う幅」と食い違って
+    // 見える（つまみ 0.22秒・1周 24秒の回の記録は ±1100ms）。
+    // つまみより狭くなるのは、となりの絵と取り違えない上限（1周の 1/12）で押さえたときだけ（ふつうの
+    // 速さでは 0.4秒が上限。0.41秒より上は、どの速さでも上限に当たる）。そのときは「◯秒までです」と
+    // 言う。「◯秒です」だけだと、ふつうの速さなのに つまみと違う理由が読めない。
+    used: {
+      value: (settings) => resolveSlotDifficulty("slot-l1", settings, slotPresets["slot-l1"]).toleranceMs,
+      note: { ja: "いまの速さでは {value}です。", en: "At the current speed, this is {value}." },
+      capNote: { ja: "いまの速さでは {value}までです。", en: "At the current speed, this can be at most {value}." },
+    },
   },
   slotL1Rounds: {
     type: "range",
@@ -282,6 +300,7 @@ export const SETTING_DEFINITIONS = Object.freeze({
     hint: { ja: "1分に鳴る音の数。少ないほどゆっくりです。", en: "Notes per minute. Fewer is slower." },
     options: [
       ["", GAME_DEFAULT],
+      ["12", { ja: "12（かなりゆっくり）", en: "12 (extra slow)" }],
       // 20 は 2026-11-25 に足した（タイミングの遊びを一段階遅く。src/lib/timingLevels.js）。
       ["20", { ja: "20（とてもゆっくり）", en: "20 (very slow)" }],
       ["30", "30"],
@@ -331,7 +350,7 @@ export const SETTING_DEFINITIONS = Object.freeze({
     min: 800,
     // 2026-11-25 に 6000 から広げた（「アームはいちばん遅くしても速い」）。記録の sanitize
     // （state.js の sanitizeScanSession）が受け取るのも 10000 まで。
-    max: 10000,
+    max: 24000,
     step: 100,
     format: "seconds",
     preset: cranePresets.sweepMs,
@@ -382,10 +401,12 @@ export const SETTING_DEFINITIONS = Object.freeze({
     label: { ja: "アタリが続く長さ", en: "Bite duration" },
     hint: { ja: "魚が逃げるまでの時間です。", en: "Time before the fish gets away." },
     options: [
-      // 2026-11-25 に一段階ずつ長くした（タイミングの遊びを一段階遅く。src/lib/timingLevels.js）。
+      // 2026-12-04 に「想像以上にゆっくり」まで延長（9秒・15秒を追加）。
       ["", { ja: "ふつう（3秒）", en: "Normal (3 s)" }],
       ["4500", { ja: "ながい（4.5秒）", en: "Long (4.5 s)" }],
       ["6000", { ja: "とても ながい（6秒）", en: "Very long (6 s)" }],
+      ["9000", { ja: "かなり ながい（9秒）", en: "Extra long (9 s)" }],
+      ["15000", { ja: "もっと ながい（15秒）", en: "Super long (15 s)" }],
       ["2000", { ja: "みじかい（2秒）", en: "Short (2 s)" }],
     ],
     nullable: true,

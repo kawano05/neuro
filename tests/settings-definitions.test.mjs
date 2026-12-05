@@ -9,7 +9,8 @@
 
 import assert from "node:assert/strict";
 import { ATMOSPHERE_LEVELS } from "../src/lib/atmosphere.js";
-import { MEASUREMENT_PROTOCOL } from "../src/lib/difficultyMode.js";
+import { slotPresets } from "../src/lib/content.js";
+import { MEASUREMENT_PROTOCOL, resolveSlotDifficulty } from "../src/lib/difficultyMode.js";
 import { GAME_SETTINGS } from "../src/lib/games/gameSettings.js";
 import { SETTING_DEFINITIONS, protocolText } from "../src/lib/settingDefinitions.js";
 import {
@@ -25,6 +26,7 @@ import {
   settingsField,
   settingsGroup,
   unavailableReason,
+  usedValueNote,
 } from "../src/lib/settingsFields.js";
 import { defaultState, sanitizeState } from "../src/lib/state.js";
 import { TIMING_LEVELS_VERSION } from "../src/lib/timingLevels.js";
@@ -192,6 +194,56 @@ test("a control that cannot be changed says why in its own row, from one functio
   });
   assert.equal(unavailableReason(settingsField("slotCycleMs"), measuring), "そくていの回は固定です（そくていでは 3.2秒）。");
   assert.equal(describedByIds(settingsField("fxLevel"), practice), "fxLevelHint fxLevelDescription");
+});
+
+test("the match-window row shows the width actually used when it differs from the knob", () => {
+  // 絵あわせの広さは、れんしゅうの回では、1周がふつう（4.8秒）より遅い分だけ広げ、1周の 1/12 で
+  // 押さえて使う。つまみの数字だけだと、評価ログの「合う幅」（1周 24秒なら ±1100ms）と食い違って見える。
+  const field = settingsField("slotToleranceMs");
+  const practice = { ...defaultState.settings };
+  const at = (extra) => usedValueNote(field, { ...practice, ...extra });
+  assert.equal(at({}), "", "ふつうの速さ・既定の広さは、つまみのまま");
+  assert.equal(at({ slotCycleMs: 3200 }), "", "ふつうより速いときも、つまみのまま");
+  assert.equal(at({ slotCycleMs: 24000 }), "いまの速さでは 1.1秒です。");
+  assert.equal(at({ slotCycleMs: 24000, textMode: "en" }), "At the current speed, this is 1.1 s.");
+  // 同じ値のあいだは、どの言語でも出さない（比べる2つの文を、同じ言語で作る）。
+  for (const textMode of ["en", "de", "es", "fr", "pt"]) assert.equal(at({ textMode }), "", textMode);
+  // 上限（1周の 1/12）で押さえて、つまみより狭くなるときは「までです」と言う。ふつうの速さでは 0.4秒が上限。
+  assert.equal(at({ slotToleranceMs: 600 }), "いまの速さでは 0.4秒までです。");
+  assert.equal(at({ slotToleranceMs: 600, textMode: "en" }), "At the current speed, this can be at most 0.4 s.");
+  assert.equal(at({ slotCycleMs: 2800, slotToleranceMs: 300 }), "いまの速さでは 0.23秒までです。", "ふつうより速いときの上限");
+  // 遅くして広げた値が上限に当たっても、つまみより広ければ「です」のまま。
+  assert.equal(at({ slotCycleMs: 24000, slotToleranceMs: 600 }), "いまの速さでは 2秒です。");
+  // 5ms の端数は四捨五入する。1周 4.9秒では、0.22〜0.25秒のどれも 5ms 広がり、どれも出る。
+  assert.deepEqual(
+    [220, 230, 240, 250].map((slotToleranceMs) => at({ slotCycleMs: 4900, slotToleranceMs })),
+    ["0.23", "0.24", "0.25", "0.26"].map((n) => `いまの速さでは ${n}秒です。`)
+  );
+  assert.equal(at({ slotCycleMs: 4900, slotToleranceMs: 410 }), "", "端数だけの違い（408ms と 410ms。どちらも 0.41秒）では出さない");
+  assert.equal(at({ slotCycleMs: 24000, difficultyMode: "measure" }), "", "そくていの回は、固定の理由が実際の値を伝える");
+  // つまみが そくていの値（0.22秒）と違っても出さない（同じ値だから出ない、ではない）。
+  const measuredWide = { ...practice, difficultyMode: "measure", slotCycleMs: 24000, slotToleranceMs: 400 };
+  assert.equal(usedValueNote(field, measuredWide), "");
+  assert.equal(describedByIds(field, measuredWide), "slotToleranceMsHint slotToleranceMsReason");
+  assert.equal(at({ slotCycleMs: 24000, sureHit: true }), "", "押せば必ず当たる回は、使わない理由を出す");
+  // 行に出したら、読み上げにも渡す。
+  assert.equal(describedByIds(field, { ...practice, slotCycleMs: 24000 }), "slotToleranceMsHint slotToleranceMsUsed");
+  assert.equal(describedByIds(field, practice), "slotToleranceMsHint");
+  // 出す値は、遊びが実際に使う値（「ひとつ止める」も「3つ止める」も同じ）。
+  for (const gameId of ["slot-l1", "slot-l2"]) {
+    for (const extra of [{}, { slotCycleMs: 24000 }, { slotToleranceMs: 600 }, { slotCycleMs: 30000, slotToleranceMs: 600 }, { slotCycleMs: 2800 }]) {
+      const settings = { ...practice, ...extra };
+      assert.equal(
+        field.used.value(settings),
+        resolveSlotDifficulty(gameId, settings, slotPresets[gameId]).toleranceMs,
+        `${gameId} ${JSON.stringify(extra)}`
+      );
+    }
+  }
+  // ほかの項目には出さない（添える値を持つのは、この項目だけ）。
+  SETTINGS_FIELDS.filter((other) => other.key !== "slotToleranceMs").forEach((other) => {
+    assert.equal(usedValueNote(other, { ...practice, slotCycleMs: 24000 }), "", other.key);
+  });
 });
 
 test("each detailed group can go back to the state.js defaults, except what cannot change now", () => {

@@ -14,6 +14,7 @@ import { slotSymbolHtml } from "./slotArt.js";
 import { POP_ANIMALS, artSvg, burstSvg } from "../art/hakkiriArt.js";
 import { ballIconSvg } from "../art/beginnerArt.js";
 import { TONE } from "../art/palette.js";
+import { withRim } from "../art/artKit.js";
 import { MUSIC_INSTRUMENTS, musicInstrumentSvg } from "../art/musicRoomArt.js";
 import { otterSvg, outfitClasses } from "../art/partyArt.js";
 import { fullJarHtml, todayJarsHtml } from "./partyStage.js";
@@ -352,14 +353,14 @@ function renderCompletionResult(summary, context = {}) {
     // 音あそび（音楽室）: 鳴らした楽器を並べる。すきな 楽器 は何回 鳴らしたか、せんせいと は
     // 先生の言った楽器を いくつ鳴らせたか（games/musicRoom.js）。
     const played = summary.music.played.filter((id) => MUSIC_INSTRUMENTS.includes(id));
-    items = played.map((id) => `<span class="hk-result-item is-instrument">${musicInstrumentSvg(id)}</span>`).join("");
+    items = played.map((id) => `<span class="hk-result-item is-instrument">${musicInstrumentSvg(id, "", { rim: true })}</span>`).join("");
     summaryText =
       summary.music.mode === "teacher"
         ? t("result.music.teacher.summary", { n: played.length })
         : t("result.music.free.summary", { n: presses });
   } else if (Array.isArray(summary?.balloons)) {
     items = summary.balloons
-      .map((color) => `<span class="hk-result-item is-burst">${burstSvg(color)}</span>`)
+      .map((color) => `<span class="hk-result-item is-burst">${withRim(burstSvg(color))}</span>`)
       .join("");
     summaryText = t("result.balloon.summary", { n: summary.balloons.length });
   } else if (typeof summary?.picture === "string") {

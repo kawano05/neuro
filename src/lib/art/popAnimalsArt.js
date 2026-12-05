@@ -6,7 +6,7 @@
 // 描き方の決まりは art/artKit.js。色は art/palette.js。
 // =====================================================================
 
-import { INK, TONE, WHITE } from "./palette.js";
+import { CREAM, INK, TONE, WHITE } from "./palette.js";
 import { blush, eye, linearGradient, paint, radialGradient } from "./artKit.js";
 
 /**
@@ -26,7 +26,8 @@ import { blush, eye, linearGradient, paint, radialGradient } from "./artKit.js";
  * 部品の並び順は、ぬりえの「ぬる場所」（COLORING_GROUPS）が番号で引く。ぬりえは <path>・<circle>・
  * <ellipse>・<rect> を1つずつ数えるので、部品を <g> で包まない（<defs> は先頭に1つだけ）。
  */
-const SKY = TONE.sky;
+// 弱視配慮（東京都UDガイドライン視覚情報版）: 海の青い地と同系色にならないよう、鮮やかな金・山吹色（CUD推奨配色 #F6AA00 系。走査枠 #FFC83D は不使用）にする。
+const DOLPHIN_TONE = TONE.gold;
 // 形（path の d）。アイコン（public/icon.svg）にも同じ形を写してある（tests/art-style.test.mjs が見比べる）。
 const DOLPHIN_D = {
   fluke: "M49 174.4 C 47.7 171.1, 43.8 169.2, 41 166 C 38.2 162.8, 35.1 158.7, 32 155.5 C 28.9 152.3, 25.2 149.2, 22.5 147 C 19.8 144.8, 18.2 144, 16 142.5 C 15.5 144.5, 14.5 145.9, 14.5 148.5 C 14.5 151.1, 15.3 154.8, 16 158 C 16.7 161.2, 17.6 164.7, 18.5 167.5 C 19.4 170.3, 20.5 172.8, 21.5 175 C 22.5 177.2, 23.5 178.6, 24.5 180.4 C 23.2 182.4, 21.8 184.1, 20.5 186.5 C 19.3 188.9, 18.1 191.8, 17 195 C 15.9 198.2, 14.9 202, 14.2 205.5 C 13.5 209, 12.6 213.1, 12.6 216 C 12.6 218.9, 13.5 220.7, 14 223 C 16.2 221.3, 17.8 220.4, 20.5 218 C 23.3 215.6, 27.3 212.2, 30.5 208.5 C 33.8 204.8, 36.9 199.8, 40 196 C 43.1 192.3, 47.5 189.6, 49 186 C 50.5 182.4, 50.3 177.7, 49 174.4 Z",
@@ -41,41 +42,41 @@ const DOLPHIN_D = {
 /** イルカのグラデーション（<defs> の中身）。光は左上から: 背中が明るく、おなかの側が暗い。 */
 export const DOLPHIN_DEFS = [
   // 体の光と影（背中 → おなか。体の向きに直角）。ベースの面の上に重ねるので、あいだは透明。
-  linearGradient("d-body", [108, 40, 184, 166], [[0, SKY.light, 1], [0.16, SKY.light, 0.85], [0.42, SKY.light, 0], [0.5, SKY.shade, 0], [0.82, SKY.shade, 0.7], [1, SKY.shade, 1]], { user: true }),
+  linearGradient("d-body", [108, 40, 184, 166], [[0, DOLPHIN_TONE.light, 1], [0.16, DOLPHIN_TONE.light, 0.85], [0.42, DOLPHIN_TONE.light, 0], [0.5, DOLPHIN_TONE.shade, 0], [0.82, DOLPHIN_TONE.shade, 0.7], [1, DOLPHIN_TONE.shade, 1]], { user: true }),
   // おなかの丸み（下の縁へ向かって、淡い影）。
-  linearGradient("d-belly", [108, 40, 184, 166], [[0.52, SKY.light, 0], [1, SKY.light, 0.9]], { user: true }),
+  linearGradient("d-belly", [108, 40, 184, 166], [[0.52, DOLPHIN_TONE.light, 0], [1, DOLPHIN_TONE.light, 0.9]], { user: true }),
   // ひれの付け根の落ち影（体に近い側が暗い）。
-  linearGradient("d-dorsal", [134, 68, 118, 28], [[0, SKY.deep, 0.7], [0.6, SKY.deep, 0.08], [1, SKY.deep, 0]], { user: true }),
-  linearGradient("d-fin", [188.6, 110.5, 160.8, 165.1], [[0, SKY.deep, 0.62], [0.5, SKY.deep, 0.1], [1, SKY.deep, 0]], { user: true }),
-  radialGradient("d-fluke", [27, 180, 36], [[0, SKY.deep, 0.78], [0.5, SKY.deep, 0.32], [1, SKY.deep, 0]], { user: true }),
+  linearGradient("d-dorsal", [134, 68, 118, 28], [[0, DOLPHIN_TONE.deep, 0.7], [0.6, DOLPHIN_TONE.deep, 0.08], [1, DOLPHIN_TONE.deep, 0]], { user: true }),
+  linearGradient("d-fin", [188.6, 110.5, 160.8, 165.1], [[0, DOLPHIN_TONE.deep, 0.62], [0.5, DOLPHIN_TONE.deep, 0.1], [1, DOLPHIN_TONE.deep, 0]], { user: true }),
+  radialGradient("d-fluke", [27, 180, 36], [[0, DOLPHIN_TONE.deep, 0.78], [0.5, DOLPHIN_TONE.deep, 0.32], [1, DOLPHIN_TONE.deep, 0]], { user: true }),
   // おでこ（メロン）のやわらかな光。
   radialGradient("d-melon", [0.5, 0.5, 0.5], [[0, WHITE, 0.42], [0.55, WHITE, 0.16], [1, WHITE, 0]]),
   // 胸びれが体に落とす影（付け根のまわり）。
-  radialGradient("d-fin-shadow", [0.5, 0.5, 0.5], [[0, SKY.deep, 0.5], [0.55, SKY.deep, 0.22], [1, SKY.deep, 0]]),
+  radialGradient("d-fin-shadow", [0.5, 0.5, 0.5], [[0, DOLPHIN_TONE.deep, 0.5], [0.55, DOLPHIN_TONE.deep, 0.22], [1, DOLPHIN_TONE.deep, 0]]),
 ].join("");
 export const DOLPHIN_BODY = [
   `<defs>${DOLPHIN_DEFS}</defs>`,
   // 0 尾びれ（1枚の形。上下の葉を、切れ込みのある後ろの縁でつなぐ）・1 その付け根の影
-  `<path d="${DOLPHIN_D.fluke}" fill="${SKY.shade}"></path>`,
+  `<path d="${DOLPHIN_D.fluke}" fill="${DOLPHIN_TONE.shade}"></path>`,
   `<path d="${DOLPHIN_D.fluke}" fill="${paint("d-fluke")}" data-soft="1"></path>`,
   // 2 向こうの胸びれ
-  `<path d="${DOLPHIN_D.farFin}" fill="${SKY.deep}"></path>`,
+  `<path d="${DOLPHIN_D.farFin}" fill="${DOLPHIN_TONE.deep}"></path>`,
   // 3 背びれ（後ろへ流れる形。前へ倒すとサメに見える）・4 その付け根の影
-  `<path d="${DOLPHIN_D.dorsal}" fill="${SKY.shade}"></path>`,
+  `<path d="${DOLPHIN_D.dorsal}" fill="${DOLPHIN_TONE.shade}"></path>`,
   `<path d="${DOLPHIN_D.dorsal}" fill="${paint("d-dorsal")}" data-soft="1"></path>`,
   // 5 体（おでこの丸み・短いくちばし。尾の付け根は、尾びれの切れ込みへ細く消える）・6 体の光と影
-  `<path d="${DOLPHIN_D.body}" fill="${SKY.base}"></path>`,
+  `<path d="${DOLPHIN_D.body}" fill="${DOLPHIN_TONE.base}"></path>`,
   `<path d="${DOLPHIN_D.body}" fill="${paint("d-body")}" data-soft="1"></path>`,
   // 7 おなか・8 おなかの丸み
-  `<path d="${DOLPHIN_D.belly}" fill="${SKY.tint}"></path>`,
+  `<path d="${DOLPHIN_D.belly}" fill="${CREAM.tint}"></path>`,
   `<path d="${DOLPHIN_D.belly}" fill="${paint("d-belly")}" data-soft="1"></path>`,
   // 9 背中の光・10 おでこの光（おでこの光は、輪郭の少し外で透明へ消える。海の地で付く白いふち
   //   （art/artKit.js の withRim）は、光と影の面を敷かないので、ふちはふくらまない）
-  `<path d="${DOLPHIN_D.gloss}" fill="${SKY.tint}" opacity="0.6" data-soft="1"></path>`,
+  `<path d="${DOLPHIN_D.gloss}" fill="${CREAM.tint}" opacity="0.7" data-soft="1"></path>`,
   `<ellipse cx="242.4" cy="73" rx="20" ry="11" transform="rotate(24 242.4 73)" fill="${paint("d-melon")}" data-soft="1"></ellipse>`,
   // 11 胸びれが体に落とす影・12 胸びれ・13 その付け根の影
   `<ellipse cx="183.6" cy="113.5" rx="17" ry="10" transform="rotate(-20 183.6 113.5)" fill="${paint("d-fin-shadow")}" data-soft="1"></ellipse>`,
-  `<path d="${DOLPHIN_D.fin}" fill="${SKY.shade}"></path>`,
+  `<path d="${DOLPHIN_D.fin}" fill="${DOLPHIN_TONE.shade}"></path>`,
   `<path d="${DOLPHIN_D.fin}" fill="${paint("d-fin")}" data-soft="1"></path>`,
   // 14 ほっぺ
   blush(221.7, 103, 8.5, 5, { color: TONE.pink.light, opacity: 0.9 }),
@@ -386,7 +387,8 @@ const CRAB_BODY = [
  * 描き方はイルカ・カメと同じ2層（ベースの面は単色、光と影は data-soft の面）。部品の並び順は、
  * ぬりえの「ぬる場所」（games/coloring.js の COLORING_GROUPS）が番号で引く。部品を <g> で包まない。
  */
-const WHALE_SKIN = TONE.blue;
+// 海の青背景と同系色（青系）を避けるため、CUD推奨配色の明るいコーラルピンク（#FF8082 系）にする。
+const WHALE_SKIN = TONE.pink;
 // 形と位置（計算して出した数字）。〜Line は、グラデーションの向き（絵の座標。[x1, y1, x2, y2]）。
 const WHALE_SHAPE = {
   spout: "M200.3 82.6 C 199.8 81.1, 199.6 78.3, 199.1 75.8 C 198.7 73.3, 198.1 69.9, 197.5 67.6 C 196.8 65.3, 196.1 63.7, 195.2 62.1 C 194.4 60.5, 193.5 59.1, 192.5 57.9 C 191.5 56.8, 190.6 56, 189.4 55.3 C 188.3 54.6, 186.7 54.1, 185.7 53.8 C 184.7 53.5, 184.3 53.2, 183.5 53.5 C 182.7 53.8, 181.7 54.8, 180.8 55.6 C 179.9 56.4, 178.8 58, 178 58.6 C 177.2 59.2, 176.6 59.2, 176 59.2 C 175.3 59.1, 174.5 58.8, 174.1 58.3 C 173.6 57.8, 173.4 56.9, 173.4 56.2 C 173.5 55.6, 173.9 55.1, 174.4 54.3 C 174.9 53.6, 175.4 52.8, 176.5 51.7 C 177.6 50.6, 179.2 48.6, 181 47.9 C 182.8 47.2, 185.1 47.1, 187.1 47.4 C 189.1 47.7, 191 48.6, 192.8 49.6 C 194.5 50.6, 196.1 52, 197.5 53.6 C 198.9 55.1, 200.1 56.9, 201.2 59 C 202.3 61, 203.3 63.1, 204.1 65.7 C 204.9 68.3, 205.5 72, 206 74.6 C 206.5 77.2, 207 79.7, 207.1 81.2 C 207.2 82.8, 207 83.1, 206.6 83.8 C 206.1 84.5, 205.2 85.2, 204.4 85.4 C 203.6 85.5, 202.5 85.3, 201.8 84.8 C 201.1 84.4, 200.7 84.1, 200.3 82.6 Z M202.3 81.3 C 202.4 79.7, 202.9 77, 203.4 74.3 C 203.9 71.6, 204.5 67.6, 205.3 64.9 C 206.1 62.1, 207 59.9, 208.1 57.7 C 209.1 55.6, 210.2 53.5, 211.7 51.8 C 213.2 50.1, 215 48.6, 216.9 47.5 C 218.8 46.4, 221 45.6, 223.1 45.4 C 225.2 45.1, 227.6 45.1, 229.4 45.9 C 231.2 46.6, 232.8 48.7, 233.9 49.7 C 235.1 50.8, 235.5 51.6, 236 52.3 C 236.5 53.1, 236.9 53.6, 237 54.2 C 237 54.9, 236.7 55.8, 236.3 56.3 C 235.9 56.8, 235.1 57.1, 234.4 57.2 C 233.7 57.2, 233.2 57.2, 232.4 56.6 C 231.6 56, 230.5 54.4, 229.6 53.6 C 228.7 52.7, 227.9 51.9, 227 51.6 C 226.1 51.3, 225.4 51.5, 224.2 51.8 C 223.1 52.1, 221.2 52.6, 220 53.3 C 218.8 54, 217.9 54.8, 216.9 56 C 215.9 57.2, 215 58.8, 214.2 60.6 C 213.4 62.4, 212.6 64.2, 211.9 66.7 C 211.3 69.1, 210.7 72.7, 210.3 75.4 C 209.8 78, 209.6 81, 209.1 82.6 C 208.7 84.2, 208.3 84.3, 207.6 84.8 C 206.9 85.3, 205.8 85.5, 205 85.4 C 204.2 85.2, 203.3 84.6, 202.8 83.9 C 202.4 83.2, 202.2 82.9, 202.3 81.3 Z M174.3 68.6 C 173.9 69.8, 172.4 71.3, 171.4 71.6 C 170.4 71.9, 168.9 71.3, 168.3 70.4 C 167.8 69.6, 167.7 67.5, 168.1 66.3 C 168.5 65.1, 170 63.6, 170.9 63.3 C 171.9 63, 173.5 63.5, 174 64.4 C 174.6 65.3, 174.7 67.4, 174.3 68.6 Z M242.8 65.3 C 243.2 66.5, 243.1 68.6, 242.5 69.4 C 242 70.3, 240.4 70.9, 239.4 70.6 C 238.5 70.3, 237 68.8, 236.6 67.6 C 236.2 66.4, 236.3 64.3, 236.8 63.4 C 237.4 62.5, 238.9 62, 239.9 62.3 C 240.9 62.6, 242.4 64.1, 242.8 65.3 Z M208.1 48.4 C 208.1 49.8, 207.2 51.8, 206.4 52.4 C 205.5 53.1, 203.8 53.1, 203 52.4 C 202.1 51.8, 201.3 49.8, 201.3 48.4 C 201.3 47.1, 202.1 45.1, 203 44.4 C 203.8 43.8, 205.5 43.8, 206.4 44.4 C 207.2 45.1, 208.1 47.1, 208.1 48.4 Z M193.2 39.9 C 193.2 40.9, 192.6 42.3, 191.9 42.8 C 191.3 43.3, 190.1 43.3, 189.4 42.8 C 188.8 42.3, 188.2 40.9, 188.2 39.9 C 188.2 39, 188.8 37.6, 189.4 37.1 C 190.1 36.6, 191.3 36.6, 191.9 37.1 C 192.6 37.6, 193.2 39, 193.2 39.9 Z M223.7 36.9 C 223.7 37.9, 223.1 39.3, 222.4 39.8 C 221.8 40.3, 220.6 40.3, 219.9 39.8 C 219.3 39.3, 218.7 37.9, 218.7 36.9 C 218.7 36, 219.3 34.6, 219.9 34.1 C 220.6 33.6, 221.8 33.6, 222.4 34.1 C 223.1 34.6, 223.7 36, 223.7 36.9 Z",
@@ -423,8 +425,8 @@ const WHALE_DEFS = [
 ].join("");
 const WHALE_BODY = [
   `<defs>${WHALE_DEFS}</defs>`,
-  // 0 潮ふき・1 その光
-  `<path d="${WHALE_SHAPE.spout}" fill="${TONE.sky.base}"></path>`,
+  // 0 潮ふき・1 その光（青い海に溶けない生成り白）
+  `<path d="${WHALE_SHAPE.spout}" fill="${CREAM.base}"></path>`,
   `<path d="${WHALE_SHAPE.spout}" fill="${paint("w-spout")}" data-soft="1"></path>`,
   // 2 尾びれ・3 その付け根の影
   `<path d="${WHALE_SHAPE.fluke}" fill="${WHALE_SKIN.shade}"></path>`,
@@ -442,7 +444,7 @@ const WHALE_BODY = [
   `<path d="${WHALE_SHAPE.fin}" fill="${WHALE_SKIN.shade}"></path>`,
   `<path d="${WHALE_SHAPE.fin}" fill="${paint("w-fin")}" data-soft="1"></path>`,
   // 13 ほっぺ
-  blush(WHALE_SHAPE.blush[0], WHALE_SHAPE.blush[1], WHALE_SHAPE.blush[2], WHALE_SHAPE.blush[3], { color: TONE.pink.light, opacity: 0.9 }),
+  blush(WHALE_SHAPE.blush[0], WHALE_SHAPE.blush[1], WHALE_SHAPE.blush[2], WHALE_SHAPE.blush[3], { color: TONE.vermilion.light, opacity: 0.65 }),
   // 14・15・16 目
   eye(WHALE_SHAPE.eye[0], WHALE_SHAPE.eye[1], WHALE_SHAPE.eye[2]),
   // 17 口

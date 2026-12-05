@@ -17,17 +17,17 @@
 
 /** 遊びの系統ごとの色。子のタイル（コーナーの中）は親の色を継ぐ。 */
 const PALETTE = {
-  pop: { band: "#005AFF", ink: "#FFFFFF", thumb: "#12305E" },
-  balloon: { band: "#FF8082", ink: "#1A1A1A", thumb: "#FFF3CC" },
-  coloring: { band: "#F6AA00", ink: "#1A1A1A", thumb: "#FFF6E0" },
-  reel: { band: "#FF4B00", ink: "#1A1A1A", thumb: "#FFE5DA" },
-  high: { band: "#990099", ink: "#FFFFFF", thumb: "#F6DDF6" },
-  arm: { band: "#804000", ink: "#FFFFFF", thumb: "#F3E4D6" },
-  fish: { band: "#4DC4FF", ink: "#1A1A1A", thumb: "#D9F3FF" },
-  baseball: { band: "#03AF7A", ink: "#1A1A1A", thumb: "#D8F2DA" },
+  pop: { band: "#005AFF", ink: "#FFFFFF", thumb: "#0A1F42" },
+  balloon: { band: "#FF8082", ink: "#1A1A1A", thumb: "#163B6E" },
+  coloring: { band: "#F6AA00", ink: "#1A1A1A", thumb: "#1A3154" },
+  reel: { band: "#FF4B00", ink: "#1A1A1A", thumb: "#1C2752" },
+  high: { band: "#990099", ink: "#FFFFFF", thumb: "#261947" },
+  arm: { band: "#804000", ink: "#FFFFFF", thumb: "#15294A" },
+  fish: { band: "#4DC4FF", ink: "#1A1A1A", thumb: "#123869" },
+  baseball: { band: "#03AF7A", ink: "#1A1A1A", thumb: "#1A5938" },
   // 「べつの遊び」は難しさの段に入らないので、色も段の色から外して落ち着かせる
-  // （緑は野球へ譲った）。枠は破線（theme-hakkiri.css）。
-  learn: { band: "#E3E7EE", ink: "#1A1A1A", thumb: "#F1F4F8" },
+  // （白っぽい地は弱視で見えにくいため、落ち着いた藍灰色の帯と濃紺の地にする）。枠は破線（theme-hakkiri.css）。
+  learn: { band: "#3B5275", ink: "#FFFFFF", thumb: "#13294B" },
 };
 
 /**

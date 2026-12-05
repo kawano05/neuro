@@ -325,6 +325,84 @@ test("a white rim is a second copy drawn under the art, not a filter on a moving
   }
 });
 
+test("art that sits on the dark ground carries the white rim", () => {
+  // 利用者の画面の地は濃紺（2026-12-04 に、弱視の方に見やすいよう白から替えた）。青いふうせん、青い
+  // 「まる」、ピアノの黒い本体は、色の面だけだと地に沈むので、白いふちを敷いて輪郭を地と分ける。
+  const count = (svg, pattern) => (svg.match(pattern) || []).length;
+  const shapes = /<(?:path|circle|ellipse|rect|polygon)\b/g;
+  /** ふちを敷いた絵が、ふちの組を1つだけ持ち、id と 光・影の面（data-soft）を増やしていないこと。 */
+  const checkRim = (name, plain, rimmed) => {
+    assert.equal(count(plain, /class="art-rim"/g), 0, `${name}: 指定しなければ、ふちは敷かない`);
+    assert.equal(count(rimmed, /<g class="art-rim">/g), 1, `${name}: ふちの組は1つ`);
+    assert.equal(count(rimmed, /\bid="/g), count(plain, /\bid="/g), `${name}: ふちの組は id を持たない`);
+    assert.equal(count(rimmed, /data-soft/g), count(plain, /data-soft/g), `${name}: 影はふちにしない（白いこぶになる）`);
+    assert.ok(count(rimmed, shapes) > count(plain, shapes), `${name}: ベースの面を敷いている`);
+  };
+  for (const id of MUSIC_INSTRUMENTS) {
+    const plain = musicInstrumentSvg(id);
+    checkRim(`楽器 ${id}`, plain, musicInstrumentSvg(id, "", { rim: true }));
+    assert.match(plain, /data-soft="1"/, `楽器 ${id}: 床の影は data-soft（ふちにしない）`);
+  }
+  let learnShadows = 0;
+  for (const [name, body] of Object.entries(LEARN_PICTURES)) {
+    checkRim(`どれかな？ ${name}`, `<svg>${body}</svg>`, withRim(`<svg>${body}</svg>`));
+    // 足もとの影は data-soft。外すと、checkRim は前も後も 0 個で通ってしまい、影が白いこぶになる。
+    for (const shadow of body.match(/<ellipse[^>]*-ground\)[^>]*>/g) || []) {
+      learnShadows += 1;
+      assert.match(shadow, /data-soft="1"/, `どれかな？ ${name}: 足もとの影は data-soft（ふちにしない）`);
+    }
+  }
+  assert.ok(learnShadows >= 6, "どれかな？: 足もとの影を持つ絵がある");
+  for (const colour of BALLOON_COLORS) {
+    const star = `<svg>${burstSvg(colour).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+    const rimmed = withRim(star);
+    checkRim(`はじけた星(${colour})`, star, rimmed);
+    // ふちにするのは外形だけ。つや（だ円）まで敷くと、太らせた分が星形のへこみから白いこぶになって出る。
+    const rim = rimmed.slice(rimmed.indexOf('<g class="art-rim">'), rimmed.indexOf("<defs>"));
+    assert.doesNotMatch(rim, /<ellipse/, `はじけた星(${colour}): つやは、ふちにしない`);
+  }
+  // 木琴の板が枠に落とす影（半透明）は、ふちにしない（敷くと、板の右と下だけ ふちが太くなる）。
+  const xylophone = musicInstrumentSvg("xylophone");
+  assert.ok(count(xylophone, /opacity="0.28"/g) >= 5, "木琴: 板の影がある");
+  assert.equal(count(musicInstrumentSvg("xylophone", "", { rim: true }), /opacity="0.28"/g), count(xylophone, /opacity="0.28"/g), "木琴: 板の影は、ふちにしない");
+  // カスタネットのゴムの輪は濃い灰色。線で描くと、大きい札では白いふちが線の下に隠れて、紺の札に沈む。
+  assert.match(musicInstrumentSvg("castanets"), /<path fill-rule="evenodd"/, "カスタネット: ゴムの輪は面で描く");
+  assert.doesNotMatch(musicInstrumentSvg("castanets"), /<ellipse[^>]*fill="none"/, "カスタネット: 線だけの輪を残さない");
+  checkRim("ふうせん", `<svg>${BALLOON_ART.body}</svg>`, withRim(`<svg>${BALLOON_ART.body}</svg>`));
+
+  // 敷く場面（絵を出す側）と、出す場面（CSS）。
+  assert.match(read("../src/lib/games/balloon.js"), /withRim\(artSvg\(BALLOON_ART[\s\S]*withRim\(burstSvg\(color\)\)/, "ふうせんと、割れたあとの印");
+  assert.match(read("../src/lib/views/matching.js"), /withRim\(`<svg class="match-picture"/, "どれかな？の絵");
+  assert.equal(count(read("../src/lib/games/musicRoom.js"), /musicInstrumentSvg\(\w+, "", \{ rim: true \}\)/g), 2, "音楽室の札と、先生の吹き出し");
+  const results = read("../src/lib/games/results.js");
+  assert.match(results, /is-instrument">\$\{musicInstrumentSvg\(id, "", \{ rim: true \}\)\}/, "けっかの楽器");
+  assert.match(results, /is-burst">\$\{withRim\(burstSvg\(color\)\)\}/, "けっかの印");
+  assert.match(cssRule(".module-balloon .balloon-svg .art-rim,\n.module-balloon .balloon-mark .art-rim"), /display: inline;/);
+  assert.match(cssRule("body.user-world .match-card .art-rim"), /display: inline;/);
+  assert.match(cssRule(".hk-result-item:is(.is-burst, .is-instrument) .art-rim"), /display: inline;/);
+  // はじけた星の下の先は絵の端に近い。ふちの分を、絵の枠で切らない。
+  assert.match(cssRule(".module-balloon .balloon-mark svg,@@.hk-result-item.is-burst svg".replace("@@", String.fromCharCode(10))), /overflow: visible;/);
+  const musicCss = read("../src/music-room.css");
+  assert.match(cssRule(".music-instrument-frame .art-rim,\n.music-bubble-art .art-rim", musicCss, "music-room.css"), /display: inline;/);
+  // ふちは太さがあって初めて見える（0 だと、ピアノの黒い本体が紺の札に沈む）。
+  for (const [selector, css, file] of [
+    [".music-instrument-frame .art-rim *", musicCss, "music-room.css"],
+    [".music-bubble-art .art-rim *", musicCss, "music-room.css"],
+    [".hk-result-item.is-instrument .art-rim *", themeCss, "theme-hakkiri.css"],
+  ]) {
+    assert.ok(Number(/stroke-width: ([\d.]+)px;/.exec(cssRule(selector, css, file))?.[1]) >= 3, `${selector}: 白いふちに太さがある`);
+  }
+  // けっかの楽器も、絵の端に近い部品（木琴のばちの玉）のふちを、絵の枠で切らない。
+  assert.match(cssRule(".hk-result-item.is-instrument svg"), /overflow: visible;/);
+  // はじけた星は自分の色のふち（絵の座標で 2.4）を持つ。白いふちは絵の座標の太さで、その外へ出す
+  // （画面の上の太さだと、星が大きい画面で色のふちの下に隠れる）。
+  for (const selector of [".module-balloon .balloon-mark .art-rim *", ".hk-result-item.is-burst .art-rim *"]) {
+    const rule = cssRule(selector);
+    assert.match(rule, /vector-effect: none;/, `${selector}: 絵の座標の太さ`);
+    assert.ok(Number(/stroke-width: ([\d.]+)px;/.exec(rule)?.[1]) > 2.4 + 2, `${selector}: 色のふちの外に、白が1より太く出る`);
+  }
+});
+
 // --- 5. アイコン ------------------------------------------------------------
 
 test("the app icon carries the same dolphin as the app", () => {

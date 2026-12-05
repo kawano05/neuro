@@ -18,6 +18,7 @@ import {
   readFieldValue,
   resetPlan,
   unavailableReason,
+  usedValueNote,
 } from "../settingsFields.js";
 import { isMeasurementMode } from "../difficultyMode.js";
 import { resolveTextMode } from "../i18n.js";
@@ -104,6 +105,8 @@ export function initSettings(ctx) {
     // 選んだものの説明（雰囲気）。field.description は説明文を作る関数。
     descriptionOutput: elements[`${field.id}Description`],
     reasonOutput: elements[`${field.id}Reason`],
+    // つまみの値と、実際に使う値が違うときの添え書き（その項目だけにある）。
+    usedOutput: elements[`${field.id}Used`],
   }));
 
   /**
@@ -147,6 +150,13 @@ export function initSettings(ctx) {
       field.control.closest(".setting-row")?.classList.toggle("is-setting-disabled", Boolean(reason));
       field.reasonOutput.textContent = reason;
       field.reasonOutput.hidden = !reason;
+      // つまみの値と、いまの設定で実際に使う値が違うあいだは、その値を行に添える（絵あわせの広さ。
+      // 速さのつまみを動かしたときも、ここを通って書き直される）。
+      if (field.usedOutput) {
+        const note = usedValueNote(field, state.settings);
+        field.usedOutput.textContent = note;
+        field.usedOutput.hidden = !note;
+      }
     });
     const measuring = isMeasurementMode(state.settings);
     elements.switchControlModeNotice.hidden = !state.settings.switchControlMode;
